@@ -8,6 +8,7 @@ This repository defines the contracts for Anypay's APIs and event streams, enabl
 
 - [Overview](#overview)
 - [Repository Structure](#repository-structure)
+- [Adding an event](#adding-an-event)
 - [Getting Started](#getting-started)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
@@ -32,7 +33,10 @@ This repository is the source of truth for Anypay's public contracts. Client lib
 anypay-spec/
 ├── openapi/              # OpenAPI specifications for REST APIs
 ├── events/
-│   ├── schemas/          # JSON Schema files for CloudEvents
+│   ├── schemas/          # JSON Schema (2020-12) data schemas, one file per event type
+│   ├── examples/         # Example CloudEvents envelopes
+│   ├── envelope.schema.json   # CloudEvents 1.0 envelope schema
+│   ├── registry.schema.json   # Schema that validates registry.yaml
 │   └── registry.yaml     # Event type registry mapping types to schemas
 ├── vectors/              # Test vectors for client validation
 ├── harness/              # Conformance test harness
@@ -44,6 +48,31 @@ anypay-spec/
 ├── VERSIONING.md         # Versioning policy
 └── LICENSE               # MIT License
 ```
+
+## Adding an event
+
+Every Anypay event is registered in [events/registry.yaml](events/registry.yaml) and described by a JSON Schema
+(draft 2020-12) in `events/schemas/`. To add one:
+
+1. Pick a type name: `com.anypay.<resource>.<action>.v<N>`. It must be reverse-DNS, past tense and versioned,
+   for example `com.anypay.invoice.paid.v1`. An in-progress action such as `confirming` is allowed only if it is listed
+   under `naming_exceptions` in the registry, with a reason in the PR.
+2. Write the data schema as `events/schemas/<type>.json`. Its `$id` must be `schema_base_url` plus the file name. Include
+   `$schema`, `$id`, `title`, `description` and at least one entry in `examples`.
+3. Add an entry to `events/registry.yaml` with `type`, `source`, `subject`, `producers`, `consumers`, `schema`,
+   `schema_version` (the `N` in the type), `status` (`draft`, `stable` or `deprecated`), `description` and `fires_when`.
+4. Optionally add a full envelope under `vectors/events/`. CI validates it against the envelope schema and the
+   registered data schema.
+5. Run the checks before you push:
+
+   ```bash
+   npm run events:lint   # registry, envelope, naming, $id, examples and vectors
+   npm run events:test   # tests for each lint rule and the envelope schema
+   ```
+
+Envelope rules (see [events/envelope.schema.json](events/envelope.schema.json)): `specversion` is `1.0`,
+`datacontenttype` is `application/json`, `actor` is `user:<id>`, `agent:<id>` or `system:<id>` and never a raw email,
+and `traceparent` is a W3C trace context value. Breaking changes need a new `.v<N>`; see [VERSIONING.md](VERSIONING.md).
 
 ## Getting Started
 

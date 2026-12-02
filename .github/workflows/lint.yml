@@ -69,3 +69,24 @@ jobs:
 
       - name: Check links in AGENTS
         run: markdown-link-check AGENTS.md
+
+  events:
+    name: Events (registry lint and tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Registry, envelope and schema lint
+        run: npm run events:lint
+
+      - name: Lint rule tests
+        run: npm run events:test

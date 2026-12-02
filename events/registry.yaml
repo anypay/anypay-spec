@@ -1,10 +1,22 @@
-# Anypay CloudEvents Registry
-# This file maps event types to their JSON Schema definitions.
-# Format: event-type -> schema file path
+# Anypay CloudEvents registry.
 #
-# Example:
-#   com.anypay.invoice.created.v1: schemas/invoice-created.v1.json
+# This is the one place every Anypay event type is registered. It is validated
+# against events/registry.schema.json and linted by `npm run events:lint`
+# (tools/lint-events.mjs). See "Adding an event" in the README.
 #
-# Version: empty registry, to be populated by schema definition issues
+# Naming: com.anypay.<resource>.<action>.v<N> (reverse DNS, past tense, versioned).
+# Each event data schema lives in events/schemas/<type>.json and its $id (and the
+# envelope `dataschema`) must equal schema_base_url plus the file name.
 
-registry: {}
+# Proposed base URL; to be confirmed in issue 014 (see issue 3).
+schema_base_url: https://anypayx.com/docs/cloud-events-json-schemas/schemas/
+
+# Action words that are allowed even though they are not past tense. Keep this
+# list short and justify each entry in the PR that adds it.
+naming_exceptions: []
+
+# Schema files in events/schemas that are shared by event schemas and are not
+# event types themselves.
+shared_schemas: []
+
+events: []
