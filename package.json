@@ -11,7 +11,8 @@
     "events:lint": "node tools/lint-events.mjs",
     "events:test": "node --test tools/test/*.test.mjs",
     "test": "npm run lint && npm run events:lint && npm run openapi:lint && npm run events:test",
-    "openapi:lint": "redocly lint openapi/anypay.yaml"
+    "openapi:lint": "redocly lint openapi/anypay.yaml",
+    "vectors:test": "node --test tools/test/vectors.test.mjs"
   },
   "repository": {
     "type": "git",
