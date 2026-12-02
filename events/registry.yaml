@@ -1,0 +1,10 @@
+# Anypay CloudEvents Registry
+# This file maps event types to their JSON Schema definitions.
+# Format: event-type -> schema file path
+#
+# Example:
+#   com.anypay.invoice.created.v1: schemas/invoice-created.v1.json
+#
+# Version: empty registry, to be populated by schema definition issues
+
+registry: {}

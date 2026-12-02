@@ -1,0 +1,22 @@
+// Configuration for markdownlint-cli2
+{
+  "config": {
+    // Default state for all rules
+    "default": true,
+
+    // MD013/line-length: Allow long lines (we prefer wrapping but don't enforce)
+    "MD013": false,
+
+    // MD033/no-inline-html: Allow inline HTML (needed for some tables and formatting)
+    "MD033": false,
+
+    // MD041/first-line-heading: Don't require first line to be a top-level heading
+    "MD041": false
+  },
+
+  // Ignore patterns
+  "ignores": [
+    "node_modules/**",
+    "generated/**"
+  ]
+}
