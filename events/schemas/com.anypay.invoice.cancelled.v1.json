@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.invoice.cancelled.v1.json",
+  "title": "Invoice cancelled (v1)",
+  "description": "Data for com.anypay.invoice.cancelled.v1. Fires when an unpaid invoice is cancelled. Server today: lib/invoices.ts cancelInvoice, wire topic invoice.cancelled.",
+  "type": "object",
+  "required": [
+    "invoice"
+  ],
+  "properties": {
+    "invoice": {
+      "type": "object",
+      "required": [
+        "uid",
+        "status"
+      ],
+      "properties": {
+        "uid": {
+          "$ref": "common.v1.json#/$defs/InvoiceUid"
+        },
+        "status": {
+          "const": "cancelled"
+        }
+      }
+    },
+    "account_id": {
+      "$ref": "common.v1.json#/$defs/AccountId"
+    },
+    "app_id": {
+      "$ref": "common.v1.json#/$defs/AppId"
+    }
+  },
+  "examples": [
+    {
+      "invoice": {
+        "uid": "s5hBTSIN2",
+        "status": "cancelled"
+      },
+      "account_id": 1177,
+      "app_id": 160
+    }
+  ]
+}

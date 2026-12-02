@@ -99,6 +99,7 @@ If you want to contribute schemas, API definitions, or documentation:
 - [CONTRIBUTING.md](CONTRIBUTING.md) - How to contribute
 - [VERSIONING.md](VERSIONING.md) - Versioning policy and release process
 - [AGENTS.md](AGENTS.md) - Rules for AI agents and Cloud Agents
+- [docs/inventory/anypay-server-events.md](docs/inventory/anypay-server-events.md) - Inventory of every event the Anypay server emits or consumes
 
 Additional documentation will be added in the `docs/` directory as the specification evolves.
 

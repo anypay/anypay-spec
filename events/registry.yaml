@@ -13,10 +13,98 @@ schema_base_url: https://anypayx.com/docs/cloud-events-json-schemas/schemas/
 
 # Action words that are allowed even though they are not past tense. Keep this
 # list short and justify each entry in the PR that adds it.
-naming_exceptions: []
+#   confirming: in-progress state of a payment, fixed by issue 4.
+naming_exceptions:
+  - confirming
 
 # Schema files in events/schemas that are shared by event schemas and are not
 # event types themselves.
-shared_schemas: []
+shared_schemas:
+  - common.v1.json
 
-events: []
+events:
+  - type: com.anypay.invoice.created.v1
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - merchant webhook receivers
+    schema: com.anypay.invoice.created.v1.json
+    schema_version: 1
+    status: draft
+    description: An invoice was created. Quote uses amount as a decimal string (D3).
+    fires_when: When an invoice is created and saved with status unpaid (createInvoice in anypay/anypay).
+  - type: com.anypay.invoice.paid.v1
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - anypay-woocommerce
+      - merchant webhook receivers
+    schema: com.anypay.invoice.paid.v1.json
+    schema_version: 1
+    status: draft
+    description: An invoice was paid. The payment id is txid; legacy hash is normalizer-only.
+    fires_when: When an invoice is paid by a transaction the server accepted (completePayment in anypay/anypay).
+  - type: com.anypay.invoice.cancelled.v1
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - merchant webhook receivers
+    schema: com.anypay.invoice.cancelled.v1.json
+    schema_version: 1
+    status: draft
+    description: An unpaid invoice was cancelled.
+    fires_when: When an unpaid invoice is cancelled (cancelInvoice in anypay/anypay).
+  - type: com.anypay.payment.confirming.v1
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - merchant webhook receivers
+    schema: com.anypay.payment.confirming.v1.json
+    schema_version: 1
+    status: draft
+    description: A payment was accepted and is waiting for a block confirmation.
+    fires_when: When a payment transaction is accepted and broadcast but not yet confirmed on chain.
+  - type: com.anypay.payment.confirmed.v1
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - merchant webhook receivers
+    schema: com.anypay.payment.confirmed.v1.json
+    schema_version: 1
+    status: draft
+    description: A payment was confirmed in a block.
+    fires_when: When a payment is confirmed in a block and the invoice becomes paid.
+  - type: com.anypay.payment.failed.v1
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers:
+      - anypay-sdk
+      - anypay-cli
+      - merchant webhook receivers
+    schema: com.anypay.payment.failed.v1.json
+    schema_version: 1
+    status: draft
+    description: A payment failed or was reverted. Schema only, the server has no publisher yet.
+    fires_when: When a payment fails or is reverted and the invoice returns to unpaid. No server publisher yet.
