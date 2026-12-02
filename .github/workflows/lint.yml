@@ -90,3 +90,21 @@ jobs:
 
       - name: Lint rule tests
         run: npm run events:test
+
+  openapi:
+    name: OpenAPI (Redocly lint)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Lint openapi/anypay.yaml
+        run: npm run openapi:lint
