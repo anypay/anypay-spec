@@ -33,6 +33,7 @@ export const RULES = {
   UNREGISTERED: "unregistered-file",
   DEPRECATED: "deprecated",
   VECTORS: "vectors",
+  LEGACY_TOPIC: "legacy-topic",
 };
 
 function newAjv() {
@@ -124,6 +125,7 @@ export function lintEvents(root) {
 
   const base = registry.schema_base_url;
   const seen = new Set();
+  const seenTopics = new Map(); // legacy_topic -> type
   const registeredFiles = new Set(registry.shared_schemas);
 
   // Load every schema file so $refs between them resolve.
@@ -151,6 +153,12 @@ export function lintEvents(root) {
 
     if (seen.has(ev.type)) add(RULES.DUPLICATE, `${ev.type}: registered more than once`);
     seen.add(ev.type);
+    if (ev.legacy_topic !== undefined) {
+      if (seenTopics.has(ev.legacy_topic)) {
+        add(RULES.LEGACY_TOPIC, `${ev.type}: legacy_topic ${ev.legacy_topic} is already used by ${seenTopics.get(ev.legacy_topic)}`);
+      }
+      seenTopics.set(ev.legacy_topic, ev.type);
+    }
 
     const vm = /\.v([1-9][0-9]*)$/.exec(ev.type);
     if (vm && Number(vm[1]) !== ev.schema_version) {
@@ -236,4 +244,21 @@ export function lintEvents(root) {
   }
 
   return problems;
+}
+
+/**
+ * Loads the registry and every schema under `root` and returns
+ * { registry, validateData(dataschema, data) -> null | string }. Used by the legacy normalizer.
+ */
+export function loadSpec(root) {
+  const eventsDir = path.join(root, "events");
+  const registry = YAML.parse(fs.readFileSync(path.join(eventsDir, "registry.yaml"), "utf8"));
+  const ajv = newAjv();
+  for (const file of listJson(path.join(eventsDir, "schemas"))) ajv.addSchema(readJson(file));
+  const validateData = (dataschema, data) => {
+    const validate = ajv.getSchema(dataschema);
+    if (!validate) return `no schema registered at ${dataschema}`;
+    return validate(data) ? null : fmtErrors(validate.errors);
+  };
+  return { registry, validateData };
 }

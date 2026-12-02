@@ -39,6 +39,8 @@ anypay-spec/
 │   ├── registry.schema.json   # Schema that validates registry.yaml
 │   └── registry.yaml     # Event type registry mapping types to schemas
 ├── vectors/              # Test vectors for client validation
+│   ├── events/           # Full CloudEvents envelopes
+│   └── normalizer/       # Legacy webhook normalizer input and expected output
 ├── harness/              # Conformance test harness
 ├── generated/            # Generated artifacts (do not edit by hand)
 ├── docs/                 # Human-readable documentation
@@ -61,6 +63,9 @@ Every Anypay event is registered in [events/registry.yaml](events/registry.yaml)
    `$schema`, `$id`, `title`, `description` and at least one entry in `examples`.
 3. Add an entry to `events/registry.yaml` with `type`, `source`, `subject`, `producers`, `consumers`, `schema`,
    `schema_version` (the `N` in the type), `status` (`draft`, `stable` or `deprecated`), `description` and `fires_when`.
+   If the server already sends the event under a legacy `{topic, payload}` topic, also set `legacy_topic` (unique)
+   so the [legacy webhook normalizer](docs/legacy-webhook-normalizer.md) maps it, and add vectors under
+   `vectors/normalizer/`.
 4. Optionally add a full envelope under `vectors/events/`. CI validates it against the envelope schema and the
    registered data schema.
 5. Run the checks before you push:
@@ -73,6 +78,17 @@ Every Anypay event is registered in [events/registry.yaml](events/registry.yaml)
 Envelope rules (see [events/envelope.schema.json](events/envelope.schema.json)): `specversion` is `1.0`,
 `datacontenttype` is `application/json`, `actor` is `user:<id>`, `agent:<id>` or `system:<id>` and never a raw email,
 and `traceparent` is a W3C trace context value. Breaking changes need a new `.v<N>`; see [VERSIONING.md](VERSIONING.md).
+
+## Legacy webhooks
+
+Until the legacy-format cutoff, the server still sends `{topic, payload}` messages and flat invoice rows. Every
+client library normalizes both into the v1 event data, as specified in
+[docs/legacy-webhook-normalizer.md](docs/legacy-webhook-normalizer.md). Try the reference implementation with:
+
+```bash
+echo '{"topic":"invoice.paid","payload":{"invoice":{"uid":"abc","status":"paid"},"payment":{"chain":"BSV","currency":"BSV","hash":"f00d","status":"paid"}}}' \
+  | node tools/normalize-legacy.mjs
+```
 
 ## Getting Started
 

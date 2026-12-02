@@ -93,7 +93,12 @@
           "enum": ["draft", "stable", "deprecated"]
         },
         "description": { "type": "string", "minLength": 1 },
-        "fires_when": { "type": "string", "minLength": 1 }
+        "fires_when": { "type": "string", "minLength": 1 },
+        "legacy_topic": {
+          "description": "The server's legacy wire topic for this event ({topic, payload} messages and typed webhooks). The legacy webhook normalizer (docs/legacy-webhook-normalizer.md) maps this topic to the event type. Unique across the registry.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        }
       }
     }
   }
