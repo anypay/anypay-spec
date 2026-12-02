@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/registry.schema.json",
+  "title": "Anypay CloudEvents registry",
+  "description": "Validates events/registry.yaml, the single registry of Anypay CloudEvents types.",
+  "type": "object",
+  "required": ["schema_base_url", "naming_exceptions", "shared_schemas", "events"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_base_url": {
+      "description": "Base URL for every schema in events/schemas. A schema's $id and the envelope dataschema equal this plus the file name.",
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://.+/$"
+    },
+    "naming_exceptions": {
+      "description": "Action words allowed although they are not past tense (for example an in-progress state).",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" }
+    },
+    "shared_schemas": {
+      "description": "File names in events/schemas that are shared definitions, not event types.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/schemaFileName" }
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "$defs": {
+    "schemaFileName": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]*\\.json$"
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "type",
+        "source",
+        "subject",
+        "producers",
+        "consumers",
+        "schema",
+        "schema_version",
+        "status",
+        "description",
+        "fires_when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "CloudEvents type: com.anypay.<resource>.<action>.v<N>.",
+          "type": "string",
+          "pattern": "^com\\.anypay(\\.[a-z][a-z0-9]*){2,}\\.v[1-9][0-9]*$"
+        },
+        "source": {
+          "description": "CloudEvents source (URI-reference) of the producer, for example /anypay/api.",
+          "type": "string",
+          "pattern": "^/anypay(/[a-z0-9][a-z0-9-]*)+$"
+        },
+        "subject": {
+          "description": "What the CloudEvents subject attribute holds for this type, for example the invoice uid.",
+          "type": "string",
+          "minLength": 1
+        },
+        "producers": {
+          "description": "Repositories (owner/name) that emit this type.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" }
+        },
+        "consumers": {
+          "description": "Known consumers (repository or client name). May be empty.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "schema": {
+          "description": "File name of the data schema in events/schemas. Must be <type>.json.",
+          "$ref": "#/$defs/schemaFileName"
+        },
+        "schema_version": {
+          "description": "Major version of the data schema. Must equal the N in the type's .v<N> suffix.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "stable", "deprecated"]
+        },
+        "description": { "type": "string", "minLength": 1 },
+        "fires_when": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
