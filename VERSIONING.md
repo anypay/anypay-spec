@@ -1,0 +1,140 @@
+# Versioning Policy
+
+This document describes how the anypay-spec repository handles versioning for specifications, schemas, and APIs.
+
+## Overview
+
+The anypay-spec repository contains multiple types of versioned artifacts:
+
+1. **Specification releases** (the repository as a whole)
+2. **CloudEvents schemas** (individual event definitions)
+3. **OpenAPI specifications** (REST API contracts)
+
+Each has different versioning requirements, described below.
+
+## Specification Releases
+
+The repository itself is versioned using Git tags in the format `vX.Y`:
+
+- **Major version (`X`)**: Incremented when breaking changes are introduced to any public contract
+- **Minor version (`Y`)**: Incremented for non-breaking additions (new schemas, new endpoints, optional fields)
+
+### Examples
+
+- `v1.0` - Initial release
+- `v1.1` - Added new event schemas, no breaking changes
+- `v2.0` - Breaking change in an existing API or event schema
+
+### Release Process
+
+1. Update `CHANGELOG.md` (once created) with the changes in the release
+2. Commit all changes to `main`
+3. Create a Git tag: `git tag -a vX.Y -m "Release vX.Y"`
+4. Push the tag: `git push origin vX.Y`
+
+Releases are immutable. Once a tag is published, its contents do not change. Bug fixes and corrections go in the next release.
+
+## CloudEvents Schema Versioning
+
+CloudEvents schemas follow a versioned naming convention where the version is **embedded in the event type name**:
+
+```text
+com.anypay.<resource>.<action>.v<N>
+```
+
+### Schema Versioning Examples
+
+- `com.anypay.invoice.created.v1` - First version of the invoice created event
+- `com.anypay.invoice.created.v2` - Second version (breaking change from v1)
+- `com.anypay.payment.completed.v1` - First version of the payment completed event
+
+### Breaking Changes in Schemas
+
+A breaking change requires a new schema version. Breaking changes include:
+
+- Removing a field
+- Renaming a field
+- Changing a field's type
+- Making an optional field required
+- Changing the structure of nested objects
+
+### Non-Breaking Changes
+
+Non-breaking changes can be made to an existing schema version:
+
+- Adding optional fields
+- Relaxing validation constraints (e.g., making a required field optional, widening an enum)
+- Clarifying documentation without changing behavior
+
+### Deprecation Policy
+
+Old schema versions are **kept indefinitely** until no consumers remain:
+
+1. When a new version is published, the old version is marked deprecated in its schema (`deprecated: true`)
+2. Clients should migrate to the new version, but Anypay services continue to emit the old version during the transition period
+3. Once telemetry shows no consumers of the old version, it may be removed in a future major release
+
+Deprecation notices should include:
+
+- The version being deprecated
+- The version to migrate to
+- The expected removal timeline
+
+## OpenAPI Specification Versioning
+
+The OpenAPI specification uses the `info.version` field to indicate its version:
+
+```yaml
+info:
+  version: "1.0.0"
+```
+
+OpenAPI specs follow [Semantic Versioning (SemVer)](https://semver.org/):
+
+- **Major version**: Breaking changes (removed endpoints, renamed fields, incompatible request/response changes)
+- **Minor version**: New endpoints or optional fields added (backward-compatible)
+- **Patch version**: Documentation updates, clarifications, bug fixes in descriptions
+
+### Breaking Changes in OpenAPI
+
+Breaking changes include:
+
+- Removing an endpoint
+- Removing or renaming a request or response field
+- Changing a field's type or constraints
+- Changing authentication requirements
+
+When a breaking change is necessary:
+
+1. Increment the major version in `info.version`
+2. Update the OpenAPI file name if applicable (e.g., `anypay-api.v2.yaml`)
+3. Keep the old version available during the deprecation period
+4. Document migration steps
+
+## Atomic Contract Updates
+
+### Registry + Spec + Version in One PR Rule
+
+When introducing a new major version or a breaking change, the following must be updated **in a single atomic PR**:
+
+1. **Schema or OpenAPI definition** - The new or modified contract
+2. **Registry updates** - `events/registry.yaml` for CloudEvents, or the OpenAPI version bump
+3. **Version bump** - Increment the appropriate version number
+4. **Documentation** - Explain the breaking change and migration path
+5. **Test vectors** (if applicable) - Update examples to reflect the new version
+
+This ensures the registry, specifications, and versions remain synchronized.
+
+See [AGENTS.md](AGENTS.md) for more details on agent-specific requirements.
+
+## Backward Compatibility
+
+anypay-spec prioritizes backward compatibility:
+
+- Existing clients should not break when new versions are released
+- Old versions of schemas and APIs are retained during deprecation periods
+- Breaking changes are introduced as new versions (`.v2`, `v2.0.0`) rather than modifying existing versions
+
+## Questions?
+
+If you're unsure whether a change is breaking, or how to version it, open an issue or ask a maintainer before submitting your PR.

@@ -1,0 +1,31 @@
+# yamllint configuration for anypay-spec
+extends: default
+
+rules:
+  # Allow lines up to 120 characters
+  line-length:
+    max: 120
+    level: warning
+
+  # Require consistent indentation (2 spaces)
+  indentation:
+    spaces: 2
+    indent-sequences: true
+
+  # Allow empty values (useful for placeholder structures)
+  empty-values:
+    forbid-in-block-mappings: false
+    forbid-in-flow-mappings: true
+
+  # Document start (---) is optional
+  document-start:
+    present: false
+
+  # Allow comments to be less strictly indented
+  comments:
+    min-spaces-from-content: 1
+
+ignore: |
+  node_modules/
+  generated/
+  .github/
