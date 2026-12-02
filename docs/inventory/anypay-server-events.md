@@ -168,8 +168,8 @@ Decisions recorded for [#4](https://github.com/anypay/anypay-spec/issues/4):
 
 | Name | Producer | Payload today | Consumers | Notes |
 | --- | --- | --- | --- | --- |
-| `payment.reverted` | `lib/confirmations.ts:247` | `{payment, invoice}`: full `payments` and `invoices` rows | none found | Rows include `txhex`, `tx_key` and the invoice `secret`, `access_token`, `email`, `headers`. Needs a purpose-built payload before it is registered. |
-| `price.updated` | `lib/prices/index.ts:195-198` via `publishEvent` | `{topic, payload: prices row}`: `id`, `currency`, `value`, `base_currency`, `createdAt`, `updatedAt`, `source`, `change_24hr` | `server/ws/plugin.ts:97-105` (`prices.subscribe`) | `value` is a Prisma Decimal, serialized as a string by `JSON.stringify`. **UNCERTAIN** (confirm live). Candidate for a `com.anypayx.price.updated.v1` schema. |
+| `payment.reverted` | `lib/confirmations.ts:247` | `{payment, invoice}`: full `payments` and `invoices` rows | none found | Rows include `txhex`, `tx_key` and the invoice `secret`, `access_token`, `email`, `headers`. Registered with a purpose-built payload as `com.anypayx.payment.reverted.v1`. |
+| `price.updated` | `lib/prices/index.ts:195-198` via `publishEvent` | `{topic, payload: prices row}`: `id`, `currency`, `value`, `base_currency`, `createdAt`, `updatedAt`, `source`, `change_24hr` | `server/ws/plugin.ts:97-105` (`prices.subscribe`) | `value` is a Prisma Decimal, serialized as a string by `JSON.stringify`. **UNCERTAIN** (confirm live). Registered as `com.anypayx.price.updated.v1`. |
 | `events.created` | `lib/log.ts:131` | the `events` row | consumer listens on `event.created` (singular), `actors/webhooks-events/actor.ts:35` | Routing key mismatch: nothing consumes what is published. **UNCERTAIN** whether the actor is deployed. |
 | `blockcypher.webhook.received` | `server/v1/handlers/blockcypher_webhooks.ts:32-34` | raw BlockCypher webhook body | none found | Third-party payload, defer. |
 | `bip70.payments.<currency>` | `server/payment_requests/handlers/bip70_payment_requests.ts:98` (`channel.publish('anypay', ...)`) | decoded BIP70 `Payment` message | none found | Different exchange (`anypay`). Defer. |
@@ -221,8 +221,41 @@ passes. A Prisma row means the whole row. **PII** marks personal data that the s
 | `bip70.${payment_option.currency}.payment.completed` | `server/payment_requests/handlers/bip70_payment_requests.ts:203` | `paymentRecord` | BIP70 completion, `bip70_payment_requests.ts:203` |
 | `blockcypher.webhook.received` | `server/v1/handlers/blockcypher_webhooks.ts:32` | raw webhook body | Also published, see above |
 
-Not registered yet. Candidates once a consumer exists: `account.created`, `address.set`, `address.removed`,
-`webhook.sent`, `webhook.failed`, `refund.paid`. Each needs a payload without PII or secrets first.
+### Registered from this section
+
+Eight server events are registered as `draft` with purpose-built payloads that drop every secret and personal field of
+the server row. Each schema also rejects those field names (`propertyNames`), so a producer that forwards the raw row
+fails validation.
+
+| Server name | Registered type | Dropped from the server payload |
+| --- | --- | --- |
+| `price.updated` | `com.anypayx.price.updated.v1` (source `/anypay/prices`) | row `id`, `createdAt` |
+| `payment.reverted` | `com.anypayx.payment.reverted.v1` | `txhex`, `tx_key`, `txjson`, `ip_address`; invoice `secret`, `access_token`, `email`, `headers` |
+| `address.set` | `com.anypayx.address.set.v1` | `view_key`, `paymail`, `note`, row ids |
+| `address.removed` | `com.anypayx.address.removed.v1` | everything except account, chain and currency |
+| `account.created` | `com.anypayx.account.created.v1` | `email` |
+| `refund.paid` | `com.anypayx.refund.paid.v1` | refund destination `address` |
+| `webhook.sent` | `com.anypayx.webhook.sent.v1` | `url`, `payload`, `response_body`, `error` |
+| `webhook.failed` | `com.anypayx.webhook.failed.v1` | `url`, `payload`, `response_body`, `error` |
+
+Defaults chosen while decisions are pending, to confirm with Steven:
+
+- `payment.reverted` and `payment.failed` describe the same occurrence. Both stay `draft`; the server emits only
+  `payment.reverted`.
+- `price.updated` `value` is documented as units of `currency` per one `base_currency`. **UNCERTAIN**: confirm live.
+- `webhook.sent` and `webhook.failed` are designed from the `Webhooks` table because today's payload serializes to `{}`.
+
+Not registered, with the reason:
+
+- `account.register`, `account.login*`, `user.login`: security and audit traces that carry email, IP or token ids.
+- `account.updated`: full row including `password_hash`; no consumer.
+- `account.settings.update`, `account.denomination.set`, `account.quote.set`, `accounts.unlink`: no consumer yet.
+- `pay.request.created`, `paymentrequest.created`, `webhook.publish`, `payment.completed`, `payment.verified`,
+  `bip70.*.payment.completed`: duplicates of a registered invoice or payment event.
+- `wallet.detected`, `Payment confirmed`, `Manual invoice confirmation requested`, `prices.cron.start`,
+  `updated crypto prices`, `updated usd prices`, `events.listAccountEvents`: diagnostics or job traces.
+- `payment.confirmation`, `payment.unconfirmed` (XMR plugin), `wallet-bot.*`: no server publisher in the main path;
+  wallet-bot is deferred to the walletbot inventory.
 
 ## WebSocket messages
 
@@ -303,14 +336,12 @@ account republishing asserts a `topic` exchange `account_events` (`republish-inv
 
 - Inventory the other repos named in the issue: `anypay-rust`, `anypay-sdk`, `anypay-cli`, `prices-ts`, `prices-rs`,
   `walletbot`, `anypayx.com`, `anypay-woocommerce`, plus CI, release and deploy events.
-- Candidates from the issue not yet evidenced: webhook delivery attempted/succeeded/failed (only `webhook.sent` and
-  `webhook.failed` exist and carry an empty payload), WebSocket session opened/closed (`websocket.connection`,
-  `websocket.close`, `websocket.client.connected`, `websocket.client.disconnected` exist and log the socket object),
-  price updated (`price.updated`), account registered and logged in, address added and removed, wallet-bot address balance
-  updated (schema only), client request failed, release cut, deploy finished.
-- Schemas for the ones with real producers and a clean payload: `price.updated`, a purpose-built `payment.reverted`, and
-  the account and address events once PII and secrets are removed from the payload.
-- Mark the rest `draft` or defer with a reason in `registry.yaml`.
+- Candidates from the issue not yet evidenced in the server: WebSocket session opened/closed (`websocket.connection`,
+  `websocket.close`, `websocket.client.connected`, `websocket.client.disconnected` exist but log the socket object),
+  account logged in (carries email or token ids), wallet-bot address balance updated (schema only), client request
+  failed, release cut, deploy finished.
+- Done from the server: `price.updated`, `payment.reverted`, `address.set`, `address.removed`, `account.created`,
+  `refund.paid`, `webhook.sent` and `webhook.failed` (see "Registered from this section").
 
 ## Appendix A: diagnostic `log.info` names
 

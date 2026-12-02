@@ -109,3 +109,92 @@ events:
     status: draft
     description: A payment failed or was reverted. Schema only, the server has no publisher yet.
     fires_when: When a payment fails or is reverted and the invoice returns to unpaid. No server publisher yet.
+  - type: com.anypayx.price.updated.v1
+    source: /anypay/prices
+    subject: Currency pair as <currency>/<base_currency>
+    producers:
+      - anypay/anypay
+    consumers:
+      - WebSocket clients of prices.subscribe
+    schema: com.anypayx.price.updated.v1.json
+    schema_version: 1
+    status: draft
+    description: A stored price for a currency pair changed. Decimals are strings.
+    fires_when: When the price job stores a new price for a pair (setPrice in anypay/anypay, lib/prices/index.ts).
+  - type: com.anypayx.payment.reverted.v1
+    source: /anypay/api
+    subject: Invoice uid
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.payment.reverted.v1.json
+    schema_version: 1
+    status: draft
+    description: An accepted payment was reverted on chain and the invoice is unpaid again. Overlaps payment.failed.
+    fires_when: When an EVM receipt shows the payment reverted (revertPayment, lib/confirmations.ts).
+  - type: com.anypayx.address.set.v1
+    source: /anypay/api
+    subject: Account id
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.address.set.v1.json
+    schema_version: 1
+    status: draft
+    description: An account set its receiving address for a chain and currency. No view_key, paymail or note.
+    fires_when: When an account sets or replaces a receiving address (setAddress in anypay/anypay, lib/core.ts).
+  - type: com.anypayx.address.removed.v1
+    source: /anypay/api
+    subject: Account id
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.address.removed.v1.json
+    schema_version: 1
+    status: draft
+    description: An account removed its receiving address for a chain and currency.
+    fires_when: When an unlocked receiving address is removed (unsetAddress in anypay/anypay, lib/core.ts).
+  - type: com.anypayx.account.created.v1
+    source: /anypay/api
+    subject: Account id
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.account.created.v1.json
+    schema_version: 1
+    status: draft
+    description: A new account was registered. Carries the account id only, never the email address.
+    fires_when: When a new account is registered (registerAccount in anypay/anypay, lib/accounts/registration.ts).
+  - type: com.anypayx.refund.paid.v1
+    source: /anypay/api
+    subject: Original invoice uid
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.refund.paid.v1.json
+    schema_version: 1
+    status: draft
+    description: The refund for an invoice was paid. No refund destination address.
+    fires_when: When a refund invoice is paid (refunds actor, actors/refunds/actor.ts in anypay/anypay).
+  - type: com.anypayx.webhook.sent.v1
+    source: /anypay/api
+    subject: Invoice uid when the webhook is about an invoice, otherwise the webhook id
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.webhook.sent.v1.json
+    schema_version: 1
+    status: draft
+    description: A webhook delivery succeeded. No URL, payload or response body.
+    fires_when: When a webhook POST returns a success response (sendWebhook in anypay/anypay, lib/webhooks.ts).
+  - type: com.anypayx.webhook.failed.v1
+    source: /anypay/api
+    subject: Invoice uid when the webhook is about an invoice, otherwise the webhook id
+    producers:
+      - anypay/anypay
+    consumers: []
+    schema: com.anypayx.webhook.failed.v1.json
+    schema_version: 1
+    status: draft
+    description: A webhook delivery failed. No URL, payload, response body or error text.
+    fires_when: When a webhook POST throws or returns an error response (sendWebhook in anypay/anypay, lib/webhooks.ts).

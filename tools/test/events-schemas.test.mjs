@@ -31,8 +31,10 @@ const SIX = [
   "com.anypayx.payment.failed.v1",
 ];
 
-test("the registry has the six invoice and payment v1 events", () => {
-  assert.deepEqual(registry.events.map((e) => e.type).sort(), [...SIX].sort());
+test("the registry has the six invoice and payment v1 events and the server events", () => {
+  const types = registry.events.map((e) => e.type);
+  for (const t of SIX) assert.ok(types.includes(t), t);
+  assert.equal(types.length, SIX.length + 8);
 });
 
 test("every example validates and requires invoice.uid", () => {
@@ -97,4 +99,56 @@ test("payment.confirmed requires the confirmation block", () => {
   const doc2 = example("com.anypayx.payment.confirmed.v1");
   doc2.confirmation.height = "693756";
   assert.equal(v(doc2), false);
+});
+
+const SERVER_EVENTS = [
+  "com.anypayx.price.updated.v1",
+  "com.anypayx.payment.reverted.v1",
+  "com.anypayx.address.set.v1",
+  "com.anypayx.address.removed.v1",
+  "com.anypayx.account.created.v1",
+  "com.anypayx.refund.paid.v1",
+  "com.anypayx.webhook.sent.v1",
+  "com.anypayx.webhook.failed.v1",
+];
+
+test("every server event example validates", () => {
+  for (const type of SERVER_EVENTS) {
+    const v = validatorFor(type);
+    assert.ok(v, `${type} is registered`);
+    assert.ok(v(example(type)), `${type}: ${JSON.stringify(v.errors)}`);
+  }
+});
+
+test("server events never carry secrets or personal data from the server rows", () => {
+  const leaks = [
+    ["com.anypayx.address.set.v1", (d) => (d.address.view_key = "secret")],
+    ["com.anypayx.address.set.v1", (d) => (d.address.paymail = "someone@example.com")],
+    ["com.anypayx.address.removed.v1", (d) => (d.address.address = "1BoatSLRHtKNngkdXEeobR76b53LETtpyT")],
+    ["com.anypayx.account.created.v1", (d) => (d.email = "someone@example.com")],
+    ["com.anypayx.webhook.sent.v1", (d) => (d.webhook.url = "https://example.com/hook?key=secret")],
+    ["com.anypayx.webhook.failed.v1", (d) => (d.webhook.response_body = "{}")],
+    ["com.anypayx.payment.reverted.v1", (d) => (d.payment.txhex = "00")],
+    ["com.anypayx.payment.reverted.v1", (d) => (d.invoice.secret = "s")],
+    ["com.anypayx.refund.paid.v1", (d) => (d.refund.address = "1BoatSLRHtKNngkdXEeobR76b53LETtpyT")],
+  ];
+  for (const [type, mutate] of leaks) {
+    const doc = example(type);
+    mutate(doc);
+    assert.equal(validatorFor(type)(doc), false, `${type} must reject ${JSON.stringify(doc)}`);
+  }
+});
+
+test("price.updated uses decimal strings and allows a null 24h change", () => {
+  const v = validatorFor("com.anypayx.price.updated.v1");
+  const doc = example("com.anypayx.price.updated.v1");
+  assert.equal(v({ price: { ...doc.price, value: 52.31 } }), false, "number value");
+  assert.ok(v({ price: { ...doc.price, change_24hr: null } }));
+});
+
+test("payment.reverted leaves the invoice unpaid and the payment failed", () => {
+  const v = validatorFor("com.anypayx.payment.reverted.v1");
+  const doc = example("com.anypayx.payment.reverted.v1");
+  assert.equal(v({ ...doc, invoice: { ...doc.invoice, status: "paid" } }), false);
+  assert.equal(v({ ...doc, payment: { ...doc.payment, status: "confirmed" } }), false);
 });
