@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.invoice.created.v1.json",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.created.v1.json",
   "title": "Invoice created (v1)",
-  "description": "Data for com.anypay.invoice.created.v1. Fires once when an invoice is created and saved, status unpaid. Server today: lib/invoices.ts createInvoice, wire topic invoice.created. The quote key is `amount` and the amount is a decimal string; the server currently sends quote.value as a JSON number.",
+  "description": "Data for com.anypayx.invoice.created.v1. Fires once when an invoice is created and saved, status unpaid. Server today: lib/invoices.ts createInvoice, wire topic invoice.created. The quote key is `amount` and the amount is a decimal string; the server currently sends quote.value as a JSON number.",
   "type": "object",
   "required": [
     "invoice"

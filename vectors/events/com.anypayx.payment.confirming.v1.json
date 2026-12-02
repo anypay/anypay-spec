@@ -2,11 +2,11 @@
   "specversion": "1.0",
   "id": "vec-payment-confirming-001",
   "source": "/anypay/api",
-  "type": "com.anypay.payment.confirming.v1",
+  "type": "com.anypayx.payment.confirming.v1",
   "time": "2026-12-02T21:15:00Z",
   "subject": "F28WujS5X",
   "datacontenttype": "application/json",
-  "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.payment.confirming.v1.json",
+  "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.confirming.v1.json",
   "data": {
     "invoice": {
       "uid": "F28WujS5X",

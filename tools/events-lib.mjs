@@ -15,7 +15,7 @@ const IRREGULAR_PAST = new Set([
   "paid", "sent", "set", "built", "lost", "put", "cut", "made", "left", "read", "shown", "begun", "run",
 ]);
 
-const TYPE_RE = /^com\.anypay(\.[a-z][a-z0-9]*){2,}\.v[1-9][0-9]*$/;
+const TYPE_RE = /^com\.anypayx(\.[a-z][a-z0-9]*){2,}\.v[1-9][0-9]*$/;
 
 export const RULES = {
   SCHEMA: "schema",
@@ -65,8 +65,8 @@ function fmtErrors(errors) {
  */
 export function lintTypeName(type, naming_exceptions = []) {
   const problems = [];
-  if (typeof type !== "string" || !type.startsWith("com.anypay.")) {
-    problems.push({ rule: RULES.PREFIX, message: `${type}: type must start with "com.anypay."` });
+  if (typeof type !== "string" || !type.startsWith("com.anypayx.")) {
+    problems.push({ rule: RULES.PREFIX, message: `${type}: type must start with "com.anypayx."` });
     return problems;
   }
   const m = /\.v(.*)$/.exec(type);
@@ -77,7 +77,7 @@ export function lintTypeName(type, naming_exceptions = []) {
   if (!TYPE_RE.test(type)) {
     problems.push({
       rule: RULES.SHAPE,
-      message: `${type}: expected com.anypay.<resource>.<action>.v<N> in lowercase`,
+      message: `${type}: expected com.anypayx.<resource>.<action>.v<N> in lowercase`,
     });
     return problems;
   }

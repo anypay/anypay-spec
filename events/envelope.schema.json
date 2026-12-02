@@ -21,9 +21,9 @@
       "pattern": "^/anypay(/[a-z0-9][a-z0-9-]*)+$"
     },
     "type": {
-      "description": "Reverse-DNS, past-tense, versioned event type: com.anypay.<resource>.<action>.v<N>.",
+      "description": "Reverse-DNS, past-tense, versioned event type: com.anypayx.<resource>.<action>.v<N>.",
       "type": "string",
-      "pattern": "^com\\.anypay(\\.[a-z][a-z0-9]*){2,}\\.v[1-9][0-9]*$"
+      "pattern": "^com\\.anypayx(\\.[a-z][a-z0-9]*){2,}\\.v[1-9][0-9]*$"
     },
     "time": {
       "description": "When the occurrence happened (RFC 3339).",

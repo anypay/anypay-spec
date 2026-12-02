@@ -54,8 +54,8 @@ anypay-spec/
 Every Anypay event is registered in [events/registry.yaml](events/registry.yaml) and described by a JSON Schema
 (draft 2020-12) in `events/schemas/`. To add one:
 
-1. Pick a type name: `com.anypay.<resource>.<action>.v<N>`. It must be reverse-DNS, past tense and versioned,
-   for example `com.anypay.invoice.paid.v1`. An in-progress action such as `confirming` is allowed only if it is listed
+1. Pick a type name: `com.anypayx.<resource>.<action>.v<N>`. It must be reverse-DNS, past tense and versioned,
+   for example `com.anypayx.invoice.paid.v1`. An in-progress action such as `confirming` is allowed only if it is listed
    under `naming_exceptions` in the registry, with a reason in the PR.
 2. Write the data schema as `events/schemas/<type>.json`. Its `$id` must be `schema_base_url` plus the file name. Include
    `$schema`, `$id`, `title`, `description` and at least one entry in `examples`.

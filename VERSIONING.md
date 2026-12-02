@@ -39,14 +39,14 @@ Releases are immutable. Once a tag is published, its contents do not change. Bug
 CloudEvents schemas follow a versioned naming convention where the version is **embedded in the event type name**:
 
 ```text
-com.anypay.<resource>.<action>.v<N>
+com.anypayx.<resource>.<action>.v<N>
 ```
 
 ### Schema Versioning Examples
 
-- `com.anypay.invoice.created.v1` - First version of the invoice created event
-- `com.anypay.invoice.created.v2` - Second version (breaking change from v1)
-- `com.anypay.payment.completed.v1` - First version of the payment completed event
+- `com.anypayx.invoice.created.v1` - First version of the invoice created event
+- `com.anypayx.invoice.created.v2` - Second version (breaking change from v1)
+- `com.anypayx.payment.completed.v1` - First version of the payment completed event
 
 ### Breaking Changes in Schemas
 

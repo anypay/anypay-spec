@@ -1,13 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.payment.confirmed.v1.json",
-  "title": "Payment confirmed (v1)",
-  "description": "Data for com.anypay.payment.confirmed.v1. Fires when a payment is confirmed in a block; the invoice is then paid. Server today: lib/confirmations.ts confirmPayment, wire topic payment.confirmed.",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.failed.v1.json",
+  "title": "Payment failed (v1)",
+  "description": "Data for com.anypayx.payment.failed.v1. Fires when a payment transaction fails or is reverted and the invoice goes back to unpaid. Server today: schema and builder exist (webhooks/schemas/PaymentFailedEvent.ts) but no code path publishes wire topic payment.failed; revertPayment publishes payment.reverted instead.",
   "type": "object",
   "required": [
     "invoice",
-    "payment",
-    "confirmation"
+    "payment"
   ],
   "properties": {
     "invoice": {
@@ -21,7 +20,7 @@
           "$ref": "common.v1.json#/$defs/InvoiceUid"
         },
         "status": {
-          "const": "paid"
+          "const": "unpaid"
         }
       }
     },
@@ -44,12 +43,9 @@
           "$ref": "common.v1.json#/$defs/TxId"
         },
         "status": {
-          "const": "confirmed"
+          "const": "failed"
         }
       }
-    },
-    "confirmation": {
-      "$ref": "common.v1.json#/$defs/Confirmation"
     },
     "account_id": {
       "$ref": "common.v1.json#/$defs/AccountId"
@@ -61,20 +57,16 @@
   "examples": [
     {
       "invoice": {
-        "uid": "TJBAW97r_",
-        "status": "paid"
+        "uid": "wadlMQzS-",
+        "status": "unpaid"
       },
       "payment": {
-        "chain": "BCH",
-        "currency": "BCH",
-        "txid": "25178f6ce43fc35cb1e5ac1d2936d89cea9cb6b98091d168c9ee5163914ba944",
-        "status": "confirmed"
+        "chain": "DOGE",
+        "currency": "DOGE",
+        "txid": "18ef9e87ca8404506c4d879f77dd5d489e17808754b4ca94ad40e796dc3a674b",
+        "status": "failed"
       },
-      "confirmation": {
-        "hash": "00000000000000000017fd1ddac3f5596e49bceb4aa72a4b156f85df9c75a969",
-        "height": 693756
-      },
-      "account_id": 1026
+      "account_id": 1177
     }
   ]
 }

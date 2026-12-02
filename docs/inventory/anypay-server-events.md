@@ -72,7 +72,7 @@ Diagnostics are registered only if a consumer needs them, which is deferred in [
 ## Core invoice and payment events
 
 All six share this wire shape on the bus, in webhooks and on the WebSocket: `{"topic": "<name>", "payload": {...}}`. The
-canonical CloudEvents form puts `payload` into `data`, `topic` into `type` (`com.anypay.<topic>.v1`) and the invoice uid
+canonical CloudEvents form puts `payload` into `data`, `topic` into `type` (`com.anypayx.<topic>.v1`) and the invoice uid
 into `subject`. Producer for all six: the server, CloudEvents `source` `/anypay/api`.
 
 Decisions recorded for [#4](https://github.com/anypay/anypay-spec/issues/4):
@@ -169,7 +169,7 @@ Decisions recorded for [#4](https://github.com/anypay/anypay-spec/issues/4):
 | Name | Producer | Payload today | Consumers | Notes |
 | --- | --- | --- | --- | --- |
 | `payment.reverted` | `lib/confirmations.ts:247` | `{payment, invoice}`: full `payments` and `invoices` rows | none found | Rows include `txhex`, `tx_key` and the invoice `secret`, `access_token`, `email`, `headers`. Needs a purpose-built payload before it is registered. |
-| `price.updated` | `lib/prices/index.ts:195-198` via `publishEvent` | `{topic, payload: prices row}`: `id`, `currency`, `value`, `base_currency`, `createdAt`, `updatedAt`, `source`, `change_24hr` | `server/ws/plugin.ts:97-105` (`prices.subscribe`) | `value` is a Prisma Decimal, serialized as a string by `JSON.stringify`. **UNCERTAIN** (confirm live). Candidate for a `com.anypay.price.updated.v1` schema. |
+| `price.updated` | `lib/prices/index.ts:195-198` via `publishEvent` | `{topic, payload: prices row}`: `id`, `currency`, `value`, `base_currency`, `createdAt`, `updatedAt`, `source`, `change_24hr` | `server/ws/plugin.ts:97-105` (`prices.subscribe`) | `value` is a Prisma Decimal, serialized as a string by `JSON.stringify`. **UNCERTAIN** (confirm live). Candidate for a `com.anypayx.price.updated.v1` schema. |
 | `events.created` | `lib/log.ts:131` | the `events` row | consumer listens on `event.created` (singular), `actors/webhooks-events/actor.ts:35` | Routing key mismatch: nothing consumes what is published. **UNCERTAIN** whether the actor is deployed. |
 | `blockcypher.webhook.received` | `server/v1/handlers/blockcypher_webhooks.ts:32-34` | raw BlockCypher webhook body | none found | Third-party payload, defer. |
 | `bip70.payments.<currency>` | `server/payment_requests/handlers/bip70_payment_requests.ts:98` (`channel.publish('anypay', ...)`) | decoded BIP70 `Payment` message | none found | Different exchange (`anypay`). Defer. |
@@ -184,7 +184,7 @@ passes. A Prisma row means the whole row. **PII** marks personal data that the s
 
 | Name | Where | Payload fields | Flags |
 | --- | --- | --- | --- |
-| `updated crypto prices` | `bin/prices.ts:39` | none | Job completion, `bin/prices.ts:39`. Candidate `com.anypay.prices.refreshed.v1` |
+| `updated crypto prices` | `bin/prices.ts:39` | none | Job completion, `bin/prices.ts:39`. Candidate `com.anypayx.prices.refreshed.v1` |
 | `updated usd prices` | `bin/prices.ts:61` | none | Job completion, `bin/prices.ts:61` |
 | `events.listAccountEvents` | `lib/events.ts:143` | `query` | Read trace, not a domain event. Deferred |
 | `address.set` | `lib/core.ts:123` | Prisma `addresses` row: `id`, `account_id`, `currency`, `chain`, `value` (the address), `paymail`, `view_key`, `locked`, `nonce`, `price_scalar`, `note` | `view_key` is a secret for XMR |
