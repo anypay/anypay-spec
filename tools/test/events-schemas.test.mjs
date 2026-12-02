@@ -152,3 +152,14 @@ test("payment.reverted leaves the invoice unpaid and the payment failed", () => 
   assert.equal(v({ ...doc, invoice: { ...doc.invoice, status: "paid" } }), false);
   assert.equal(v({ ...doc, payment: { ...doc.payment, status: "confirmed" } }), false);
 });
+
+test("invoice.external_id is an optional string on the invoice and payment events", () => {
+  for (const type of [...SIX, "com.anypayx.payment.reverted.v1"]) {
+    const v = validatorFor(type);
+    const doc = example(type);
+    doc.invoice.external_id = "wc-order-1042";
+    assert.ok(v(doc), `${type}: ${JSON.stringify(v.errors)}`);
+    doc.invoice.external_id = 1042;
+    assert.equal(v(doc), false, `${type}: external_id must be a string`);
+  }
+});
