@@ -1,7 +1,7 @@
 {
   "kind": "http",
   "id": "http-create-invoice",
-  "description": "Create an invoice with an account access token.",
+  "description": "Create an invoice with an account access token. The amount is sent as a decimal string (D3); the server also accepts a JSON number. The response still sends a number.",
   "source": "src/server/v0/plugins/merchant_app.ts:113",
   "operation": "createInvoice",
   "request": {
@@ -12,7 +12,7 @@
       "Content-Type": "application/json"
     },
     "body": {
-      "amount": 10.5,
+      "amount": "10.5",
       "currency": "USD",
       "external_id": "wc-order-1042"
     }

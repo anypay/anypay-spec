@@ -148,3 +148,18 @@ test("no secrets or real personal data in any vector", () => {
     }
   }
 });
+
+test("http vectors: request bodies match the OpenAPI request schema", () => {
+  const api = YAML.parse(fs.readFileSync(path.join(repoRoot, "openapi", "anypay.yaml"), "utf8"));
+  const oa = new Ajv2020({ allErrors: true, strict: false });
+  addFormats(oa);
+  oa.addSchema({ $id: "openapi", components: api.components }, "openapi");
+  const ops = new Map();
+  for (const item of Object.values(api.paths)) for (const op of Object.values(item)) if (op?.operationId) ops.set(op.operationId, op);
+  for (const { file, doc } of vectors.http) {
+    const schema = ops.get(doc.operation)?.requestBody?.content?.["application/json"]?.schema;
+    if (!schema || doc.request.body === undefined) continue;
+    const validate = oa.compile(JSON.parse(JSON.stringify(schema).replaceAll('"#/components/', '"openapi#/components/')));
+    assert.ok(validate(doc.request.body), `${file}: ${JSON.stringify(validate.errors)}`);
+  }
+});
