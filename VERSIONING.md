@@ -14,7 +14,8 @@ Each has different versioning requirements, described below.
 
 ## Specification Releases
 
-The repository itself is versioned using Git tags in the format `vX.Y`:
+The repository itself is versioned using Git tags in the format `vX.Y` or `vX.Y.Z` (the first release is `v0.1.0`; 0.x
+releases are pre-1.0):
 
 - **Major version (`X`)**: Incremented when breaking changes are introduced to any public contract
 - **Minor version (`Y`)**: Incremented for non-breaking additions (new schemas, new endpoints, optional fields)
@@ -27,7 +28,7 @@ The repository itself is versioned using Git tags in the format `vX.Y`:
 
 ### Release Process
 
-1. Update `CHANGELOG.md` (once created) with the changes in the release
+1. Update `CHANGELOG.md` with the changes in the release
 2. Commit all changes to `main`
 3. Create a Git tag: `git tag -a vX.Y -m "Release vX.Y"`
 4. Push the tag: `git push origin vX.Y`

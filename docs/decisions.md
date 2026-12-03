@@ -20,7 +20,7 @@ details for clients (U1 to U9 and the legacy formats) are in [wire-decisions.md]
 
 ## Stability
 
-With D-1 to D-4 settled, the five core types are `stable` from spec version 0.2.0:
+With D-1 to D-4 settled, the five core types are `stable` from spec version 0.1.0:
 `com.anypayx.invoice.created.v1`, `invoice.paid.v1`, `invoice.cancelled.v1`, `payment.confirming.v1` and
 `payment.confirmed.v1`. Once a `v*` tag contains them, `npm run events:compat` blocks any breaking change to them;
 a breaking change needs a `.v2` type. `payment.failed.v1` is `deprecated` (D-5). The eight server events added in
