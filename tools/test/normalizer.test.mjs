@@ -6,7 +6,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { loadSpec } from "../events-lib.mjs";
-import { normalize, toDecimal } from "../normalizer-lib.mjs";
+import { normalize, SECTIONS, toDecimal } from "../normalizer-lib.mjs";
 
 const require = createRequire(import.meta.url);
 const Ajv2020 = require("ajv/dist/2020");
@@ -26,14 +26,15 @@ test("there are normalizer vectors", () => {
   assert.ok(files.length >= 20, `expected at least 20 vectors, found ${files.length}`);
 });
 
-test("every registered event has a legacy_topic and at least one vector that produces it", () => {
+test("every mapped legacy topic is registered and produced by at least one vector", () => {
   const produced = new Set();
   for (const f of files) {
     const v = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
     if (v.expected.kind === "event") produced.add(v.expected.type);
   }
-  for (const ev of registry.events) {
-    assert.ok(ev.legacy_topic, `${ev.type} has no legacy_topic`);
+  for (const topic of Object.keys(SECTIONS)) {
+    const ev = registry.events.find((e) => e.legacy_topic === topic);
+    assert.ok(ev, `no registry entry has legacy_topic ${topic}`);
     assert.ok(produced.has(ev.type), `no vector produces ${ev.type}`);
   }
 });

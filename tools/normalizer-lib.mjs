@@ -15,7 +15,7 @@ const DECIMAL_RE = /^-?(0|[1-9][0-9]*)(\.[0-9]+)?$/;
 
 // Which parts of the canonical data each event type carries (spec section "Field mapping").
 // Keyed by legacy topic, because the type name comes from the registry.
-const SECTIONS = {
+export const SECTIONS = {
   "invoice.created": { quote: true, payment: false, confirmation: false },
   "invoice.paid": { quote: false, payment: true, confirmation: false },
   "invoice.cancelled": { quote: false, payment: false, confirmation: false },

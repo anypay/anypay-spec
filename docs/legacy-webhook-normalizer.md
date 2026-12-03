@@ -82,8 +82,8 @@ Topics registered today:
 | `payment.failed` | `com.anypay.payment.failed.v1` |
 
 Every other topic passes through raw. This includes `price.updated`, `payment.reverted` and the WebSocket control
-messages. When a topic gets a v1 schema and a `legacy_topic` in the registry, the normalizer starts mapping it with
-no other change. The event type prefix is set by the registry and is under review. The table above shows what the
+messages, even after they get a v1 schema. A topic is mapped only when its registry entry has a `legacy_topic` and
+this spec has a row for it in the [field mapping](#field-mapping), with vectors, in the same PR. The event type prefix is set by the registry and is under review. The table above shows what the
 registry says today.
 
 ### 2. Flat invoice row
