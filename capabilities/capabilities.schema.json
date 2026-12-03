@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anypayx.com/docs/client-capabilities/capabilities.schema.json",
+  "title": "Anypay client capability manifest",
+  "description": "capabilities.json at the root of every Anypay client library. Declares the spec version the client implements and, for every primitive in capabilities/primitives.json, its level and whether it is implemented. Checked by tools/capabilities-check.mjs.",
+  "type": "object",
+  "required": ["spec_version", "client", "capabilities"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "spec_version": {
+      "description": "The anypay-spec release the client implements, as vX.Y (the spec's tag; the major and minor of its package version).",
+      "type": "string",
+      "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "client": {
+      "type": "object",
+      "required": ["name", "language"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "Repository or package name, for example anypay-php.", "type": "string", "minLength": 1 },
+        "language": { "enum": ["typescript", "python", "go", "rust", "php", "swift", "kotlin", "csharp", "cpp"] },
+        "version": { "description": "The client's own version.", "type": "string" }
+      }
+    },
+    "capabilities": {
+      "description": "One entry per primitive id.",
+      "type": "object",
+      "propertyNames": { "pattern": "^P(1[0-4]|[1-9])b?$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["level", "implemented"],
+        "additionalProperties": false,
+        "properties": {
+          "level": { "enum": ["MUST", "SHOULD", "MAY"] },
+          "implemented": { "type": "boolean" },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

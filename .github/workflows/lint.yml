@@ -243,3 +243,46 @@ jobs:
           name: dist-docs
           path: dist-docs/
           retention-days: 30
+
+  capabilities-check-action:
+    name: capabilities-check action (fixtures)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # Fixtures are written for v0.2; move the compliant ones to the current spec_version.
+      - name: Prepare manifests at the current spec_version
+        run: |
+          mkdir -p "$RUNNER_TEMP/caps"
+          node -e '
+            const fs = require("fs");
+            const v = "v" + require("./package.json").version.split(".").slice(0, 2).join(".");
+            for (const f of ["compliant-php.json", "violation-missing-must.json"]) {
+              const m = JSON.parse(fs.readFileSync("tools/test/fixtures/capabilities/" + f, "utf8"));
+              m.spec_version = v;
+              fs.writeFileSync(process.env.RUNNER_TEMP + "/caps/" + f, JSON.stringify(m));
+            }'
+
+      - name: Compliant PHP manifest passes
+        uses: ./actions/capabilities-check
+        with:
+          manifest: ${{ runner.temp }}/caps/compliant-php.json
+
+      - name: Manifest missing a MUST fails
+        id: bad
+        continue-on-error: true
+        uses: ./actions/capabilities-check
+        with:
+          manifest: ${{ runner.temp }}/caps/violation-missing-must.json
+
+      - name: The failing manifest must have failed
+        if: steps.bad.outcome != 'failure'
+        run: |
+          echo "violation-missing-must.json passed"
+          exit 1
