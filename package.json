@@ -10,9 +10,10 @@
     "lint:links": "markdown-link-check README.md CONTRIBUTING.md VERSIONING.md AGENTS.md",
     "events:lint": "node tools/lint-events.mjs",
     "events:test": "node --test tools/test/*.test.mjs",
-    "test": "npm run lint && npm run events:lint && npm run openapi:lint && npm run events:test",
+    "test": "npm run lint && npm run events:lint && npm run events:compat && npm run openapi:lint && npm run events:test",
     "openapi:lint": "redocly lint openapi/anypay.yaml",
-    "vectors:test": "node --test tools/test/vectors.test.mjs"
+    "vectors:test": "node --test tools/test/vectors.test.mjs",
+    "events:compat": "node tools/compat-events.mjs"
   },
   "repository": {
     "type": "git",
