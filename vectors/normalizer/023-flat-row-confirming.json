@@ -34,7 +34,8 @@
     "data": {
       "invoice": {
         "uid": "TJBAW97r_",
-        "status": "confirming"
+        "status": "confirming",
+        "external_id": "wc-order-1201"
       },
       "payment": {
         "chain": "BTC",

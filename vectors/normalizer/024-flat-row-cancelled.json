@@ -32,7 +32,8 @@
     "data": {
       "invoice": {
         "uid": "TJBAW97r_",
-        "status": "cancelled"
+        "status": "cancelled",
+        "external_id": "wc-order-1201"
       },
       "account_id": 1026
     }

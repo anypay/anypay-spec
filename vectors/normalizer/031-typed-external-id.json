@@ -1,0 +1,30 @@
+{
+  "description": "Typed message with invoice.external_id: copied to the canonical invoice.external_id.",
+  "depends_on": [],
+  "input": {
+    "topic": "invoice.cancelled",
+    "payload": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "cancelled",
+        "external_id": "wc-order-1201"
+      },
+      "app_id": 160
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.invoice.cancelled.v1",
+    "source": "/anypay/api",
+    "subject": "F28WujS5X",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.cancelled.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "cancelled",
+        "external_id": "wc-order-1201"
+      },
+      "app_id": 160
+    }
+  }
+}

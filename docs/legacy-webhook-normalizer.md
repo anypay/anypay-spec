@@ -1,9 +1,11 @@
 # Legacy webhook normalizer
 
-- **Spec version:** 0.1.0 (draft)
+- **Spec version:** 0.2.0 (draft)
 - **Issue:** [#15](https://github.com/anypay/anypay-spec/issues/15)
-- **Status:** draft. The v1 event schemas are `draft`. Each mapping that depends on an open decision is tagged
-  with that decision (see [Open decisions](#open-decisions)).
+- **Status:** draft. Decisions D3 and D-1 to D-6 are approved ([decisions.md](decisions.md)). Each mapping
+  that rests on one is tagged with it, in this spec and in each vector's `depends_on` (see [Decisions](#decisions)).
+- **Changes in 0.2.0:** `invoice.external_id` is mapped, the `payment.reverted` topic is mapped (D-5), and
+  `account_id`/`app_id` fall back to the invoice row.
 - **Reference implementation:** [`tools/normalizer-lib.mjs`](../tools/normalizer-lib.mjs) (no dependencies) and the
   CLI [`tools/normalize-legacy.mjs`](../tools/normalize-legacy.mjs).
 - **Vectors:** [`vectors/normalizer/`](../vectors/normalizer/), one file per case, run by `npm run events:test`.
@@ -79,10 +81,11 @@ Topics registered today:
 | `invoice.cancelled` | `com.anypayx.invoice.cancelled.v1` |
 | `payment.confirming` | `com.anypayx.payment.confirming.v1` |
 | `payment.confirmed` | `com.anypayx.payment.confirmed.v1` |
-| `payment.failed` | `com.anypayx.payment.failed.v1` |
+| `payment.failed` | `com.anypayx.payment.failed.v1` (deprecated by D-5, still mapped) |
+| `payment.reverted` | `com.anypayx.payment.reverted.v1` |
 
-Every other topic passes through raw. This includes `price.updated`, `payment.reverted` and the WebSocket control
-messages, even after they get a v1 schema. A topic is mapped only when its registry entry has a `legacy_topic` and
+Every other topic passes through raw. This includes `price.updated` and the WebSocket control messages, even after
+they get a v1 schema. A topic is mapped only when its registry entry has a `legacy_topic` and
 this spec has a row for it in the [field mapping](#field-mapping), with vectors, in the same PR.
 
 ### 2. Flat invoice row
@@ -98,7 +101,8 @@ this spec has a row for it in the [field mapping](#field-mapping), with vectors,
 | any other value | none: `{kind: "raw", reason: "unmapped-status", raw: input}` | | D-4, D-5 |
 
 `unpaid` passes through raw on purpose: a flat row with status `unpaid` can be a new invoice or a reverted payment,
-and the row does not say which. `underpaid`, `overpaid`, `expired` and any status added later also pass through raw.
+and the row does not say which. (`revertPayment` sends no flat webhook today, so a reverted payment reaches clients
+only as `payment.reverted`.) `underpaid`, `overpaid`, `expired` and any status added later also pass through raw.
 
 The row is first rewritten into a typed payload, then mapped like a typed message:
 
@@ -106,6 +110,7 @@ The row is first rewritten into a typed payload, then mapped like a typed messag
 | --- | --- | --- |
 | `invoice.uid` | `uid` | |
 | `invoice.status` | `status` | |
+| `invoice.external_id` | `external_id` | Omitted when null or `""`. |
 | `payment.chain` | `chain`, else `currency` | Older rows have no `chain` column. **UNCERTAIN** for tokens on older rows. |
 | `payment.currency` | `currency` | |
 | `payment.txid` | `txid`, else `hash` | D-1 |
@@ -114,8 +119,7 @@ The row is first rewritten into a typed payload, then mapped like a typed messag
 
 Every other column is dropped. This includes `secret`, `access_token`, `email`, `headers` and `webhook_url`, which
 must never be part of a public contract, and `amount`, `denomination_amount`, `denomination_currency`,
-`external_id`, `output_hash` and `invoice_amount_paid`, which have no field in the v1 schemas yet (see
-[Gaps](#gaps)).
+`output_hash` and `invoice_amount_paid`, which have no field in the v1 schemas (see [Gaps](#gaps)).
 
 ## Field mapping
 
@@ -125,7 +129,8 @@ server version that sends the input. A field that is absent or `null` in the inp
 | Canonical field | Legacy source | Rule | Event types | Depends on |
 | --- | --- | --- | --- | --- |
 | `invoice.uid` | `invoice.uid` | copy | all | |
-| `invoice.status` | `invoice.status` | copy, never rewritten | all | D-4 |
+| `invoice.status` | `invoice.status` | copy, never rewritten, except `payment.reverted` (below) | all | D-4, D-5 |
+| `invoice.external_id` | `invoice.external_id` | copy; omitted when `""` | all | |
 | `invoice.quote.amount` | `invoice.quote.amount`, else `invoice.quote.value` | [decimal](#decimals) | `invoice.created` | D3, D-2, D-3 |
 | `invoice.quote.currency` | `invoice.quote.currency` | copy | `invoice.created` | |
 | `payment.chain` | `payment.chain` | copy | `invoice.paid`, `payment.*` | |
@@ -134,11 +139,13 @@ server version that sends the input. A field that is absent or `null` in the inp
 | `payment.status` | `payment.status` | copy, never rewritten | `invoice.paid`, `payment.*` | D-4 |
 | `confirmation.hash` | `confirmation.hash` | copy (a block hash, not renamed) | `payment.confirmed` | |
 | `confirmation.height` | `confirmation.height` | copy | `payment.confirmed` | |
-| `account_id` | `account_id` | copy | all | |
-| `app_id` | `app_id` | copy | all | |
+| `account_id` | `account_id`, else `invoice.account_id` | copy | all | |
+| `app_id` | `app_id`, else `invoice.app_id` | copy | all | |
 | envelope `subject` | `invoice.uid` | copy | all | |
 
-`payment.*` here means `payment.confirming`, `payment.confirmed` and `payment.failed`.
+`payment.*` here means `payment.confirming`, `payment.confirmed`, `payment.failed` and `payment.reverted`.
+`account_id` and `app_id` sit at the top of typed payloads; raw invoice rows (`payment.reverted`) carry them on the
+invoice.
 
 **Two names for one field.** For `quote.amount`/`quote.value` and `txid`/`hash`, the canonical name wins when only it
 is present. If both are present with equal values, the output has the canonical name only. If both are present and
@@ -148,6 +155,17 @@ differ, the result is error `conflicting-fields`. The normalizer does not guess 
 known case is `payment.confirmed` built from a stale invoice status of `confirming`
 ([inventory](inventory/anypay-server-events.md#paymentconfirmed)), which gives error `schema-invalid`. Rewriting it
 to `paid` would hide a server bug from the merchant.
+
+**The one exception: `payment.reverted`.** `revertPayment` (`src/lib/confirmations.ts:209-251`) reads the invoice
+row, sets the invoice to `unpaid` and the payment to `failed`, re-reads only the payment, and then publishes
+`{payment, invoice}`. The invoice row in the message is therefore always the copy from before the revert, with its
+old status (`paid` or `confirming`) and `hash`. The event type itself means the invoice is unpaid again, so the
+normalizer sets `invoice.status` to `unpaid` for this topic and copies every other field as usual. This is a fixed
+property of the producer, not a guess.
+
+`revertPayment` publishes with `rabbi`'s `publish(routingKey, body)`, so the AMQP message body is `{payment, invoice}`
+with no `topic`. No webhook or WebSocket path forwards it today. A consumer that reads the bus passes
+`{topic: <routing key>, payload: <body>}` to the normalizer, which is what vector 019 shows.
 
 ### Decimals
 
@@ -171,6 +189,8 @@ validation fails, it returns error `schema-invalid`. A required field that is mi
 paid flat row with no `hash`) also gives `schema-invalid`. A client that cannot run JSON Schema at runtime MUST check
 the same rules in code and MUST pass the same vectors.
 
+Deprecated types (`payment.failed`) are still produced and still validate; a client MAY warn when it sees one.
+
 ## Error codes
 
 | Code | When |
@@ -180,21 +200,20 @@ the same rules in code and MUST pass the same vectors.
 | `conflicting-fields` | A canonical name and its legacy name are both present and differ. |
 | `schema-invalid` | The mapped `data` fails the registered v1 schema. |
 
-## Open decisions
+## Decisions
 
-The normalizer follows the draft v1 schemas. Steven has not reviewed these decisions yet. If one is decided
-differently, the mapping and the vectors tagged with it (`depends_on` in each vector file) change in the same PR as
-the schema.
+The normalizer follows these decisions, all approved by Steven on 2026-12-03 ([decisions.md](decisions.md)). The
+vectors that rest on each one list it in `depends_on`, so a later change to a decision shows which vectors change
+with it.
 
-| Decision | What the normalizer does now | If decided differently |
-| --- | --- | --- |
-| D3 (approved) | `quote.value` becomes `quote.amount`. | Nothing to change. |
-| D-1: payment id is `txid` | `hash` becomes `txid`. `confirmation.hash` is not touched. | Reverse the rename and update the vectors tagged D-1. |
-| D-2: `quote.amount` replaces `quote.value` | Same as D3. | Same as D3. |
-| D-3: decimals are strings | Numbers become decimal strings. | Drop the [decimal](#decimals) rule. |
-| D-4: what `invoice.paid` means | Statuses copied. `invoice.paid` allows `invoice.status` `paid`/`confirming`. A paid flat row sets `payment.status` `paid`. Other flat statuses pass raw. | If `invoice.paid` means settled, `confirming` vectors become `schema-invalid`, and the flat-row `payment.status` may change. |
-| D-5: `payment.failed` has no producer | `payment.failed` is mapped. `payment.reverted` and unpaid flat rows pass through raw. | If `payment.reverted` gets a schema, register its `legacy_topic` and add vectors. |
-| D-6: `schema_base_url` | `dataschema` is built from the registry value. | Nothing in the normalizer changes. The vectors' `dataschema` strings change with the registry. |
+| Decision | What the normalizer does |
+| --- | --- |
+| D3, D-2: `amount`, not `value` | `quote.value` becomes `quote.amount`. |
+| D-1: payment id is `txid` | `hash` becomes `txid`. `confirmation.hash` is a block hash and is not touched. |
+| D-3: decimals are strings | Numbers become decimal strings ([Decimals](#decimals)). |
+| D-4: `invoice.paid` means payment accepted, not settled | Statuses are copied. `invoice.paid` allows `invoice.status` `paid`/`confirming` and `payment.status` `confirming`/`confirmed`/`paid`. A paid flat row sets `payment.status` `paid`. Other flat statuses pass through raw. Settlement is `payment.confirmed`. |
+| D-5: `payment.reverted` replaces `payment.failed` | `payment.reverted` is mapped. `payment.failed` is deprecated but still mapped, so old messages still normalize. Unpaid flat rows pass through raw. |
+| D-6: schema host | `dataschema` is `schema_base_url` from the registry plus the schema file name. |
 
 Event types use the `com.anypayx.` namespace. The normalizer reads type names from the registry, so a later rename
 changes the registry and the vectors' `type` strings, not the normalizer.
@@ -203,14 +222,11 @@ changes the registry and the vectors' `type` strings, not the normalizer.
 
 These are recorded here and not solved in this version:
 
-1. **`external_id` is lost.** The WooCommerce plugin matches the webhook to its order with `external_id` from the
-   flat row. No v1 schema has that field, so a plugin that switches to the normalizer cannot find the order. Adding an
-   optional `invoice.external_id` to the invoice schemas is a non-breaking change and needs its own PR.
-2. **`invoice_amount_paid`** is read by the WooCommerce plugin but does not exist in the server code. **UNCERTAIN**
+1. **`invoice_amount_paid`** is read by the WooCommerce plugin but does not exist in the server code. **UNCERTAIN**
    where it comes from. It is dropped.
-3. **Unsigned webhooks.** Neither legacy format is signed. The normalizer does not authenticate anything. Receivers
+2. **Unsigned webhooks.** Neither legacy format is signed. The normalizer does not authenticate anything. Receivers
    should re-fetch the invoice before acting on it (anypay-woocommerce issue 33).
-4. **Duplicate deliveries.** The same occurrence can arrive as a flat row and as a typed message at the same
+3. **Duplicate deliveries.** The same occurrence can arrive as a flat row and as a typed message at the same
    `webhook_url`. Both normalize to the same `type` and `subject`. The normalizer does not de-duplicate.
 
 ## Conformance
