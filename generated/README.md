@@ -6,6 +6,9 @@ are stale (`npm run codegen:check`). Change the schemas or the generator, then r
 
 ## What is here
 
+`asyncapi.yaml` is the AsyncAPI 3.1 description of every event, written by `npm run catalog` (tools/catalog.mjs)
+together with `events/CATALOG.md`.
+
 One file per language with a class for the CloudEvents envelope (`CloudEvent`) and one for the `data` of every
 registered event type. [index.json](index.json) maps each event type to its class, status and schema file.
 

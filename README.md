@@ -71,10 +71,12 @@ Every Anypay event is registered in [events/registry.yaml](events/registry.yaml)
    `vectors/normalizer/`.
 4. Optionally add a full envelope under `vectors/events/`. CI validates it against the envelope schema and the
    registered data schema.
-5. Regenerate the language types and commit `generated/` with the schema (CI fails if it is stale):
+5. Regenerate the language types, the [event catalog](events/CATALOG.md) and the AsyncAPI document, and commit
+   them with the schema (CI fails if any is stale):
 
    ```bash
    npm run codegen
+   npm run catalog   # events/CATALOG.md and generated/asyncapi.yaml
    ```
 
 6. Run the checks before you push:
@@ -82,6 +84,8 @@ Every Anypay event is registered in [events/registry.yaml](events/registry.yaml)
    ```bash
    npm run events:lint     # registry, envelope, naming, $id, examples and vectors
    npm run codegen:check   # generated/ matches the schemas
+   npm run catalog:check   # events/CATALOG.md and generated/asyncapi.yaml are current
+   npm run asyncapi:lint   # AsyncAPI parser rules, and every message example matches its payload
    npm run events:test     # tests for each lint rule, the envelope schema and codegen
    npm run codegen:smoke   # each generated language parses every vector (needs the toolchains)
    ```
@@ -108,7 +112,8 @@ echo '{"topic":"invoice.paid","payload":{"invoice":{"uid":"abc","status":"paid"}
 If you're building a client library or SDK for Anypay:
 
 1. Review the OpenAPI specifications in `openapi/`
-2. Review the CloudEvents schemas in `events/schemas/` and `events/registry.yaml`
+2. Review the CloudEvents schemas in `events/schemas/` and `events/registry.yaml`, or the generated
+   [event catalog](events/CATALOG.md) and AsyncAPI 3.1 document (`generated/asyncapi.yaml`)
 3. Use the generated event types in `generated/` (TypeScript, Python, Go, Rust, PHP, Swift, Kotlin, C# and C++);
    see [generated/README.md](generated/README.md)
 4. Use the test vectors in `vectors/` to validate your implementation
