@@ -1,0 +1,4 @@
+{
+  "name": "anypay-cli",
+  "consumes": ["com.anypayx.invoice.paid.v1", "com.anypayx.invoice.exploded.v1", "com.anypayx.payment.failed.v1"]
+}

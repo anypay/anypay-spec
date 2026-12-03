@@ -1,0 +1,4 @@
+{
+  "name": "anypay-woocommerce",
+  "consumes": ["com.anypayx.invoice.paid.v1"]
+}
