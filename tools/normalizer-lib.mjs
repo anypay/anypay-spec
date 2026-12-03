@@ -22,6 +22,9 @@ export const SECTIONS = {
   "payment.confirming": { quote: false, payment: true, confirmation: false },
   "payment.confirmed": { quote: false, payment: true, confirmation: true },
   "payment.failed": { quote: false, payment: true, confirmation: false },
+  // revertPayment (lib/confirmations.ts) publishes the full payments and invoices rows. The invoice row is read
+  // before the revert, so its status is stale; the event itself means the invoice is unpaid again.
+  "payment.reverted": { quote: false, payment: true, confirmation: false, invoiceStatus: "unpaid" },
 };
 
 // Flat invoice row status -> legacy topic, and the payment.status the row implies.
@@ -81,9 +84,11 @@ function pick(obj, canonical, legacy, field) {
   return a !== undefined ? a : b;
 }
 
+// account_id and app_id sit at the top of typed payloads. Raw invoice rows (payment.reverted) carry them on the invoice.
 function copyIds(src, data) {
   for (const key of ["account_id", "app_id"]) {
     if (has(src, key)) data[key] = src[key];
+    else if (isObject(src.invoice) && has(src.invoice, key)) data[key] = src.invoice[key];
   }
 }
 
@@ -92,7 +97,10 @@ function buildData(topic, payload) {
   const inv = isObject(payload.invoice) ? payload.invoice : {};
   const invoice = {};
   if (has(inv, "uid")) invoice.uid = inv.uid;
-  if (has(inv, "status")) invoice.status = inv.status;
+  if (sections.invoiceStatus) invoice.status = sections.invoiceStatus;
+  else if (has(inv, "status")) invoice.status = inv.status;
+  // An empty external_id means "not set" on the server, so it is left out.
+  if (has(inv, "external_id") && inv.external_id !== "") invoice.external_id = inv.external_id;
   if (sections.quote && isObject(inv.quote)) {
     const quote = {};
     const amount = pick(inv.quote, "amount", "value", "invoice.quote.amount");
@@ -123,6 +131,7 @@ function buildData(topic, payload) {
 
 function flatToPayload(row, paymentStatus) {
   const payload = { invoice: { uid: row.uid, status: row.status } };
+  if (has(row, "external_id") && row.external_id !== "") payload.invoice.external_id = row.external_id;
   if (paymentStatus) {
     const payment = { status: paymentStatus };
     const chain = has(row, "chain") ? row.chain : row.currency;

@@ -131,6 +131,7 @@ events:
     description: A stored price for a currency pair changed. Decimals are strings.
     fires_when: When the price job stores a new price for a pair (setPrice in anypay/anypay, lib/prices/index.ts).
   - type: com.anypayx.payment.reverted.v1
+    legacy_topic: payment.reverted
     source: /anypay/api
     subject: Invoice uid
     producers:

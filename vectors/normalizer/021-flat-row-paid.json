@@ -1,5 +1,5 @@
 {
-  "description": "Legacy flat invoice row with status paid, as the WooCommerce plugin receives it. hash becomes payment.txid, chain falls back to currency, payment.status is paid. Secrets, PII and fields without a canonical home are dropped.",
+  "description": "Legacy flat invoice row with status paid, as the WooCommerce plugin receives it. hash becomes payment.txid, chain falls back to currency, payment.status is paid. external_id is kept (the WooCommerce order id). Secrets, PII and fields without a canonical home are dropped.",
   "depends_on": [
     "D-1",
     "D-4"
@@ -35,7 +35,8 @@
     "data": {
       "invoice": {
         "uid": "TJBAW97r_",
-        "status": "paid"
+        "status": "paid",
+        "external_id": "wc-order-1201"
       },
       "payment": {
         "chain": "BSV",

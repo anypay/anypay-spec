@@ -1,0 +1,60 @@
+{
+  "description": "payment.reverted as revertPayment publishes it (wrapped with its routing key as topic): the full payments row, already failed, and the invoices row read before the revert, still paid. The event sets invoice.status to unpaid, takes account_id and app_id from the invoice row, and drops every other column.",
+  "depends_on": [
+    "D-1",
+    "D-5"
+  ],
+  "input": {
+    "topic": "payment.reverted",
+    "payload": {
+      "payment": {
+        "id": 7781,
+        "invoice_uid": "F28WujS5X",
+        "chain": "MATIC",
+        "currency": "USDC",
+        "txid": "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060",
+        "status": "failed",
+        "txhex": "",
+        "tx_key": "",
+        "createdAt": "2026-12-02T21:00:00.000Z"
+      },
+      "invoice": {
+        "id": 90311,
+        "uid": "F28WujS5X",
+        "status": "paid",
+        "hash": "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060",
+        "external_id": "wc-order-1305",
+        "account_id": 1177,
+        "app_id": 160,
+        "amount": 12.5,
+        "currency": "USDC",
+        "secret": "",
+        "access_token": "",
+        "email": "buyer@example.com",
+        "headers": {}
+      }
+    }
+  },
+  "expected": {
+    "kind": "event",
+    "type": "com.anypayx.payment.reverted.v1",
+    "source": "/anypay/api",
+    "subject": "F28WujS5X",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.reverted.v1.json",
+    "data": {
+      "invoice": {
+        "uid": "F28WujS5X",
+        "status": "unpaid",
+        "external_id": "wc-order-1305"
+      },
+      "payment": {
+        "chain": "MATIC",
+        "currency": "USDC",
+        "txid": "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060",
+        "status": "failed"
+      },
+      "account_id": 1177,
+      "app_id": 160
+    }
+  }
+}
