@@ -47,3 +47,12 @@ test("the auth schemes match the server strategies", () => {
   assert.equal(s.accessToken.scheme, "basic");
   assert.equal(s.bearerJwt.scheme, "bearer");
 });
+
+test("request amounts accept a decimal string or a number; POST /r template is an array", () => {
+  const s = doc.components.schemas;
+  const branches = s.RequestAmount.oneOf.map((b) => b.type).sort();
+  assert.deepEqual(branches, ["number", "string"]);
+  assert.match("100", new RegExp(s.RequestAmount.oneOf.find((b) => b.type === "string").pattern));
+  assert.equal(s.CreateInvoiceRequest.properties.amount.$ref, "#/components/schemas/RequestAmount");
+  assert.equal(s.CreatePaymentRequest.properties.template.type, "array");
+});
