@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Anypay API
-  version: 0.1.0
+  version: 0.2.0
   summary: REST contract of the Anypay server, extracted from its route definitions.
   description: |
     This document describes what the Anypay server (`anypay/anypay`, read at commit `cc33554`) actually does,
@@ -20,6 +20,11 @@ info:
     directly. Request and response schemas in the routes are therefore logged, not enforced: a body that breaks
     the request schema reaches the handler, and a response that breaks the response schema is still sent. The
     request schemas here are what the routes declare; send only valid bodies.
+
+    Events: `webhooks` lists every registered event type as a CloudEvents payload whose `data` is a `$ref` to its
+    schema file in `events/schemas/` (no copies). The invoice create operations have an `invoiceWebhook` callback
+    for the invoice's `webhook_url`, which today still receives the legacy invoice row. `generated/openapi.bundled.yaml`
+    is this file with the event schemas bundled in (`npm run openapi:bundle`).
 
     Errors: most handlers return a Hapi Boom body (`BoomError`). Some return `{"error": "<message>"}`
     (`SimpleError`). A thrown `Error` becomes a 500 Boom body whose `message` is generic.
@@ -46,6 +51,11 @@ tags:
     description: Receiving addresses of the authenticated account.
   - name: events
     description: Stored server events for an account or an invoice.
+  - name: event-webhooks
+    description: >-
+      Events Anypay sends to you. Each payload is a CloudEvents envelope whose `data` is defined by the event
+      schema file in `events/schemas/` (referenced, never copied). The same events over WebSocket are described
+      in `generated/asyncapi.yaml`.
 security: []
 
 paths:
@@ -69,6 +79,10 @@ paths:
               currency: USD
               external_id: wc-order-1042
               webhook_url: https://merchant.example/anypay/webhook
+      callbacks:
+        invoiceWebhook:
+          '{$request.body#/webhook_url}':
+            $ref: '#/components/pathItems/InvoiceWebhook'
       responses:
         '200':
           description: 'Invoice created. The route''s response schema is enforced with `failAction: log` only.'
@@ -150,6 +164,10 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateInvoiceRequest'
+      callbacks:
+        invoiceWebhook:
+          '{$request.body#/webhook_url}':
+            $ref: '#/components/pathItems/InvoiceWebhook'
       responses:
         '200':
           description: Invoice created.
@@ -222,6 +240,10 @@ paths:
                   properties:
                     metadata:
                       type: object
+      callbacks:
+        invoiceWebhook:
+          '{$request.body#/webhook_url}':
+            $ref: '#/components/pathItems/InvoiceWebhook'
       responses:
         '201':
           description: Invoice created.
@@ -523,6 +545,10 @@ paths:
               options:
                 metadata:
                   order: '1042'
+      callbacks:
+        invoiceWebhook:
+          '{$request.body#/options/webhook_url}':
+            $ref: '#/components/pathItems/InvoiceWebhook'
       responses:
         '200':
           description: Payment request created.
@@ -1128,6 +1154,36 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+webhooks:
+  com.anypayx.account.created.v1:
+    $ref: '#/components/pathItems/AccountCreatedV1Webhook'
+  com.anypayx.address.removed.v1:
+    $ref: '#/components/pathItems/AddressRemovedV1Webhook'
+  com.anypayx.address.set.v1:
+    $ref: '#/components/pathItems/AddressSetV1Webhook'
+  com.anypayx.invoice.cancelled.v1:
+    $ref: '#/components/pathItems/InvoiceCancelledV1Webhook'
+  com.anypayx.invoice.created.v1:
+    $ref: '#/components/pathItems/InvoiceCreatedV1Webhook'
+  com.anypayx.invoice.paid.v1:
+    $ref: '#/components/pathItems/InvoicePaidV1Webhook'
+  com.anypayx.payment.confirmed.v1:
+    $ref: '#/components/pathItems/PaymentConfirmedV1Webhook'
+  com.anypayx.payment.confirming.v1:
+    $ref: '#/components/pathItems/PaymentConfirmingV1Webhook'
+  com.anypayx.payment.failed.v1:
+    $ref: '#/components/pathItems/PaymentFailedV1Webhook'
+  com.anypayx.payment.reverted.v1:
+    $ref: '#/components/pathItems/PaymentRevertedV1Webhook'
+  com.anypayx.price.updated.v1:
+    $ref: '#/components/pathItems/PriceUpdatedV1Webhook'
+  com.anypayx.refund.paid.v1:
+    $ref: '#/components/pathItems/RefundPaidV1Webhook'
+  com.anypayx.webhook.failed.v1:
+    $ref: '#/components/pathItems/WebhookFailedV1Webhook'
+  com.anypayx.webhook.sent.v1:
+    $ref: '#/components/pathItems/WebhookSentV1Webhook'
+
 components:
   securitySchemes:
     accessToken:
@@ -1151,6 +1207,280 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: JWT from `POST /v1/api/account/login`. Server strategy `jwt` (`auth/jwt.ts`).
+  pathItems:
+    AccountCreatedV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receiveAccountCreatedV1
+        summary: Receive com.anypayx.account.created.v1
+        description: >-
+          When a new account is registered (registerAccount in anypay/anypay, lib/accounts/registration.ts).
+        x-anypay-status: draft
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/AccountCreatedV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    AddressRemovedV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receiveAddressRemovedV1
+        summary: Receive com.anypayx.address.removed.v1
+        description: >-
+          When an unlocked receiving address is removed (unsetAddress in anypay/anypay, lib/core.ts).
+        x-anypay-status: draft
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/AddressRemovedV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    AddressSetV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receiveAddressSetV1
+        summary: Receive com.anypayx.address.set.v1
+        description: >-
+          When an account sets or replaces a receiving address (setAddress in anypay/anypay, lib/core.ts).
+        x-anypay-status: draft
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/AddressSetV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    InvoiceCancelledV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receiveInvoiceCancelledV1
+        summary: Receive com.anypayx.invoice.cancelled.v1
+        description: >-
+          When an unpaid invoice is cancelled (cancelInvoice in anypay/anypay).
+        x-anypay-status: stable
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/InvoiceCancelledV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    InvoiceCreatedV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receiveInvoiceCreatedV1
+        summary: Receive com.anypayx.invoice.created.v1
+        description: >-
+          When an invoice is created and saved with status unpaid (createInvoice in anypay/anypay).
+        x-anypay-status: stable
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/InvoiceCreatedV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    InvoicePaidV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receiveInvoicePaidV1
+        summary: Receive com.anypayx.invoice.paid.v1
+        description: >-
+          When an invoice is paid by a transaction the server accepted (completePayment in anypay/anypay).
+        x-anypay-status: stable
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/InvoicePaidV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    PaymentConfirmedV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receivePaymentConfirmedV1
+        summary: Receive com.anypayx.payment.confirmed.v1
+        description: >-
+          When a payment is confirmed in a block and the invoice becomes paid.
+        x-anypay-status: stable
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/PaymentConfirmedV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    PaymentConfirmingV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receivePaymentConfirmingV1
+        summary: Receive com.anypayx.payment.confirming.v1
+        description: >-
+          When a payment transaction is accepted and broadcast but not yet confirmed on chain.
+        x-anypay-status: stable
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/PaymentConfirmingV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    PaymentFailedV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receivePaymentFailedV1
+        summary: Receive com.anypayx.payment.failed.v1
+        description: >-
+          When a payment fails or is reverted and the invoice returns to unpaid. No server publisher yet.
+        x-anypay-status: deprecated
+        deprecated: true
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/PaymentFailedV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    PaymentRevertedV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receivePaymentRevertedV1
+        summary: Receive com.anypayx.payment.reverted.v1
+        description: >-
+          When an EVM receipt shows the payment reverted (revertPayment, lib/confirmations.ts).
+        x-anypay-status: draft
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/PaymentRevertedV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    PriceUpdatedV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receivePriceUpdatedV1
+        summary: Receive com.anypayx.price.updated.v1
+        description: >-
+          When the price job stores a new price for a pair (setPrice in anypay/anypay, lib/prices/index.ts).
+        x-anypay-status: draft
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/PriceUpdatedV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    RefundPaidV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receiveRefundPaidV1
+        summary: Receive com.anypayx.refund.paid.v1
+        description: >-
+          When a refund invoice is paid (refunds actor, actors/refunds/actor.ts in anypay/anypay).
+        x-anypay-status: draft
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/RefundPaidV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    WebhookFailedV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receiveWebhookFailedV1
+        summary: Receive com.anypayx.webhook.failed.v1
+        description: >-
+          When a webhook POST throws or returns an error response (sendWebhook in anypay/anypay, lib/webhooks.ts).
+        x-anypay-status: draft
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/WebhookFailedV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    WebhookSentV1Webhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receiveWebhookSentV1
+        summary: Receive com.anypayx.webhook.sent.v1
+        description: >-
+          When a webhook POST returns a success response (sendWebhook in anypay/anypay, lib/webhooks.ts).
+        x-anypay-status: draft
+        requestBody:
+          required: true
+          content:
+            application/cloudevents+json:
+              schema:
+                $ref: '#/components/schemas/WebhookSentV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx acknowledges the delivery.
+    InvoiceWebhook:
+      post:
+        tags: [event-webhooks]
+        operationId: receiveInvoiceWebhook
+        summary: Receive an invoice webhook at the invoice's webhook_url
+        description: >-
+          Sent to the `webhook_url` given when the invoice was created. Today the server POSTs the invoice row
+          as plain JSON (legacy format, `sendWebhookForInvoice` and `attemptWebhook` in `lib/webhooks.ts`),
+          once, when the invoice is paid; clients normalize it as specified in docs/legacy-webhook-normalizer.md.
+          The target format is the CloudEvents envelope of the invoice and payment events below, each defined by
+          its event schema file.
+        x-source: lib/webhooks.ts:243
+        x-anypay-compat: >-
+          The server sends the legacy invoice row, not a CloudEvent, until producers adopt the event contract.
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                description: Legacy invoice row (today). Unknown shape beyond the invoice columns; see the normalizer.
+                type: object
+            application/cloudevents+json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/InvoiceCreatedV1Event'
+                  - $ref: '#/components/schemas/InvoicePaidV1Event'
+                  - $ref: '#/components/schemas/InvoiceCancelledV1Event'
+                  - $ref: '#/components/schemas/PaymentConfirmingV1Event'
+                  - $ref: '#/components/schemas/PaymentConfirmedV1Event'
+                  - $ref: '#/components/schemas/PaymentRevertedV1Event'
+                  - $ref: '#/components/schemas/PaymentFailedV1Event'
+        responses:
+          '2XX':
+            description: Any 2xx marks the webhook as sent; anything else is retried.
   parameters:
     InvoiceUidPath:
       name: invoice_uid
@@ -1712,3 +2042,171 @@ components:
       properties:
         error:
           type: string
+    AccountCreatedV1Event:
+      description: CloudEvents envelope for com.anypayx.account.created.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.account.created.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.account.created.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.account.created.v1.json'
+    AddressRemovedV1Event:
+      description: CloudEvents envelope for com.anypayx.address.removed.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.address.removed.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.address.removed.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.address.removed.v1.json'
+    AddressSetV1Event:
+      description: CloudEvents envelope for com.anypayx.address.set.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.address.set.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.address.set.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.address.set.v1.json'
+    InvoiceCancelledV1Event:
+      description: CloudEvents envelope for com.anypayx.invoice.cancelled.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.invoice.cancelled.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.cancelled.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.invoice.cancelled.v1.json'
+    InvoiceCreatedV1Event:
+      description: CloudEvents envelope for com.anypayx.invoice.created.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.invoice.created.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.created.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.invoice.created.v1.json'
+    InvoicePaidV1Event:
+      description: CloudEvents envelope for com.anypayx.invoice.paid.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.invoice.paid.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.paid.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.invoice.paid.v1.json'
+    PaymentConfirmedV1Event:
+      description: CloudEvents envelope for com.anypayx.payment.confirmed.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.payment.confirmed.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.confirmed.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.payment.confirmed.v1.json'
+    PaymentConfirmingV1Event:
+      description: CloudEvents envelope for com.anypayx.payment.confirming.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.payment.confirming.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.confirming.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.payment.confirming.v1.json'
+    PaymentFailedV1Event:
+      description: CloudEvents envelope for com.anypayx.payment.failed.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.payment.failed.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.failed.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.payment.failed.v1.json'
+    PaymentRevertedV1Event:
+      description: CloudEvents envelope for com.anypayx.payment.reverted.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.payment.reverted.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.reverted.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.payment.reverted.v1.json'
+    PriceUpdatedV1Event:
+      description: CloudEvents envelope for com.anypayx.price.updated.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.price.updated.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.price.updated.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.price.updated.v1.json'
+    RefundPaidV1Event:
+      description: CloudEvents envelope for com.anypayx.refund.paid.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.refund.paid.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.refund.paid.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.refund.paid.v1.json'
+    WebhookFailedV1Event:
+      description: CloudEvents envelope for com.anypayx.webhook.failed.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.webhook.failed.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.webhook.failed.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.webhook.failed.v1.json'
+    WebhookSentV1Event:
+      description: CloudEvents envelope for com.anypayx.webhook.sent.v1. The data schema is the event schema file, not a copy.
+      allOf:
+        - $ref: '../events/envelope.schema.json'
+        - type: object
+          properties:
+            type:
+              const: com.anypayx.webhook.sent.v1
+            dataschema:
+              const: https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.webhook.sent.v1.json
+            data:
+              $ref: '../events/schemas/com.anypayx.webhook.sent.v1.json'

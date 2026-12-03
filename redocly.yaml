@@ -8,3 +8,14 @@ rules:
   no-ambiguous-paths: 'off'
   # Operations without a body schema exist where the server returns an undocumented shape.
   operation-2xx-response: error
+
+apis:
+  # The source file $refs the event schema files, whose $id points at anypayx.com,
+  # so Redocly cannot validate their examples from here (events:lint does). The
+  # bundle has the same examples with every ref resolved and is checked in full.
+  source:
+    root: openapi/anypay.yaml
+    rules:
+      no-invalid-schema-examples: 'off'
+  bundled:
+    root: generated/openapi.bundled.yaml

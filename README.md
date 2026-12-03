@@ -71,12 +71,14 @@ Every Anypay event is registered in [events/registry.yaml](events/registry.yaml)
    `vectors/normalizer/`.
 4. Optionally add a full envelope under `vectors/events/`. CI validates it against the envelope schema and the
    registered data schema.
-5. Regenerate the language types, the [event catalog](events/CATALOG.md) and the AsyncAPI document, and commit
+5. Add the type's webhook to `openapi/anypay.yaml` (see [openapi/README.md](openapi/README.md)). Regenerate the
+   language types, the [event catalog](events/CATALOG.md), the AsyncAPI document and the bundled OpenAPI, and commit
    them with the schema (CI fails if any is stale):
 
    ```bash
    npm run codegen
    npm run catalog   # events/CATALOG.md and generated/asyncapi.yaml
+   npm run openapi:bundle   # generated/openapi.bundled.yaml
    ```
 
 6. Run the checks before you push:
@@ -86,6 +88,7 @@ Every Anypay event is registered in [events/registry.yaml](events/registry.yaml)
    npm run codegen:check   # generated/ matches the schemas
    npm run catalog:check   # events/CATALOG.md and generated/asyncapi.yaml are current
    npm run asyncapi:lint   # AsyncAPI parser rules, and every message example matches its payload
+   npm run openapi:events  # every type is an OpenAPI webhook that $refs its schema file
    npm run events:test     # tests for each lint rule, the envelope schema and codegen
    npm run codegen:smoke   # each generated language parses every vector (needs the toolchains)
    ```
