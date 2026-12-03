@@ -76,6 +76,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          # Tags are needed for the compatibility check.
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -87,6 +90,9 @@ jobs:
 
       - name: Registry, envelope and schema lint
         run: npm run events:lint
+
+      - name: Compatibility against the last released tag
+        run: npm run events:compat
 
       - name: Lint rule tests
         run: npm run events:test

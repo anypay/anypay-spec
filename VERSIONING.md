@@ -58,6 +58,15 @@ A breaking change requires a new schema version. Breaking changes include:
 - Making an optional field required
 - Changing the structure of nested objects
 
+### Enforced compatibility check
+
+`npm run events:compat` (`tools/compat-events.mjs`, run in CI) compares `events/` with the newest `v*` tag, or with
+`--base <ref>`. For every type that is `stable` or `deprecated` at that tag, it fails on: a removed or retyped field,
+a new required field, a narrowed enum or `const`, a tighter length, range, pattern or `propertyNames`, a closed
+object (`additionalProperties: false`), a removed type, a stable type going back to `draft`, or a deprecated type
+coming back. Changes inside `common.v1.json` are checked through every `$ref`. `draft` types are not checked. With no
+tag yet (first release) the check passes.
+
 ### Non-Breaking Changes
 
 Non-breaking changes can be made to an existing schema version:
