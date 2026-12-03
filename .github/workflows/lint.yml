@@ -114,3 +114,55 @@ jobs:
 
       - name: Lint openapi/anypay.yaml
         run: npm run openapi:lint
+
+  codegen:
+    name: Codegen (staleness and smoke tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: generated/ matches the schemas
+        run: npm run codegen:check
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install mypy
+        run: pip install mypy==2.3.1
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Setup PHP 7.4 (WooCommerce plugin minimum)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "7.4"
+          tools: none
+
+      - name: Install nlohmann/json
+        run: sudo apt-get update -q && sudo apt-get install -y -q nlohmann-json3-dev
+
+      - name: Toolchain versions
+        run: |
+          php --version
+          swiftc --version
+          kotlinc -version
+          dotnet --version
+          cargo --version
+          g++ --version
+
+      - name: Every language parses every vector
+        run: npm run codegen:smoke -- ts python go rust php swift kotlin csharp cpp
