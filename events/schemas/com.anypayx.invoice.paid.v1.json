@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.payment.confirming.v1.json",
-  "title": "Payment confirming (v1)",
-  "description": "Data for com.anypay.payment.confirming.v1. Fires when a payment transaction has been accepted and broadcast but is not yet confirmed on chain. Server today: lib/pay/json_v2/protocol.ts, wire topic payment.confirming.",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.paid.v1.json",
+  "title": "Invoice paid (v1)",
+  "description": "Data for com.anypayx.invoice.paid.v1. Fires when an invoice has been paid by a transaction that the server accepted. Server today: lib/pay/index.ts completePayment, wire topic invoice.paid. The payment id is `txid`; legacy `hash` is accepted only by the legacy normalizer. invoice.status is paid, or confirming when the chain needs confirmations before the invoice settles; payment.status is the payment record status at emit time (see docs/inventory/anypay-server-events.md, uncertain fields).",
   "type": "object",
   "required": [
     "invoice",
@@ -20,7 +20,10 @@
           "$ref": "common.v1.json#/$defs/InvoiceUid"
         },
         "status": {
-          "const": "confirming"
+          "enum": [
+            "paid",
+            "confirming"
+          ]
         }
       }
     },
@@ -43,7 +46,11 @@
           "$ref": "common.v1.json#/$defs/TxId"
         },
         "status": {
-          "const": "confirming"
+          "enum": [
+            "confirming",
+            "confirmed",
+            "paid"
+          ]
         }
       }
     },
@@ -58,7 +65,7 @@
     {
       "invoice": {
         "uid": "F28WujS5X",
-        "status": "confirming"
+        "status": "paid"
       },
       "payment": {
         "chain": "BSV",

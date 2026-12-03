@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.payment.failed.v1.json",
-  "title": "Payment failed (v1)",
-  "description": "Data for com.anypay.payment.failed.v1. Fires when a payment transaction fails or is reverted and the invoice goes back to unpaid. Server today: schema and builder exist (webhooks/schemas/PaymentFailedEvent.ts) but no code path publishes wire topic payment.failed; revertPayment publishes payment.reverted instead.",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.confirming.v1.json",
+  "title": "Payment confirming (v1)",
+  "description": "Data for com.anypayx.payment.confirming.v1. Fires when a payment transaction has been accepted and broadcast but is not yet confirmed on chain. Server today: lib/pay/json_v2/protocol.ts, wire topic payment.confirming.",
   "type": "object",
   "required": [
     "invoice",
@@ -20,7 +20,7 @@
           "$ref": "common.v1.json#/$defs/InvoiceUid"
         },
         "status": {
-          "const": "unpaid"
+          "const": "confirming"
         }
       }
     },
@@ -43,7 +43,7 @@
           "$ref": "common.v1.json#/$defs/TxId"
         },
         "status": {
-          "const": "failed"
+          "const": "confirming"
         }
       }
     },
@@ -57,16 +57,17 @@
   "examples": [
     {
       "invoice": {
-        "uid": "wadlMQzS-",
-        "status": "unpaid"
+        "uid": "F28WujS5X",
+        "status": "confirming"
       },
       "payment": {
-        "chain": "DOGE",
-        "currency": "DOGE",
-        "txid": "18ef9e87ca8404506c4d879f77dd5d489e17808754b4ca94ad40e796dc3a674b",
-        "status": "failed"
+        "chain": "BSV",
+        "currency": "BSV",
+        "txid": "f3752d04bee58ecbe2ab0097e75da0a4c333a4880da4f4517705ffd785c5f15f",
+        "status": "confirming"
       },
-      "account_id": 1177
+      "account_id": 1177,
+      "app_id": 160
     }
   ]
 }

@@ -67,7 +67,7 @@ function schemaFor(type, overrides = {}) {
   };
 }
 
-const GOOD = "com.anypay.invoice.created.v1";
+const GOOD = "com.anypayx.invoice.created.v1";
 const rules = (problems) => problems.map((p) => p.rule);
 
 test("the real repo lints clean", () => {
@@ -79,32 +79,33 @@ test("a well-formed registry entry lints clean", () => {
   assert.deepEqual(lintEvents(root), []);
 });
 
-test("rule prefix: type must start with com.anypay.", () => {
+test("rule prefix: type must start with com.anypayx.", () => {
   assert.deepEqual(rules(lintTypeName("org.example.invoice.created.v1")), [RULES.PREFIX]);
   assert.deepEqual(rules(lintTypeName("anypay.invoice.created.v1")), [RULES.PREFIX]);
+  assert.deepEqual(rules(lintTypeName("com.anypay.invoice.created.v1")), [RULES.PREFIX], "the old com.anypay namespace is rejected");
 });
 
 test("rule version: type must end in .v<N>", () => {
-  assert.deepEqual(rules(lintTypeName("com.anypay.invoice.created")), [RULES.VERSION]);
-  assert.deepEqual(rules(lintTypeName("com.anypay.invoice.created.v0")), [RULES.VERSION]);
-  assert.deepEqual(rules(lintTypeName("com.anypay.invoice.created.v1.1")), [RULES.VERSION]);
+  assert.deepEqual(rules(lintTypeName("com.anypayx.invoice.created")), [RULES.VERSION]);
+  assert.deepEqual(rules(lintTypeName("com.anypayx.invoice.created.v0")), [RULES.VERSION]);
+  assert.deepEqual(rules(lintTypeName("com.anypayx.invoice.created.v1.1")), [RULES.VERSION]);
 });
 
 test("rule shape: needs a resource and an action in lowercase", () => {
-  assert.deepEqual(rules(lintTypeName("com.anypay.created.v1")), [RULES.SHAPE]);
-  assert.deepEqual(rules(lintTypeName("com.anypay.Invoice.created.v1")), [RULES.SHAPE]);
+  assert.deepEqual(rules(lintTypeName("com.anypayx.created.v1")), [RULES.SHAPE]);
+  assert.deepEqual(rules(lintTypeName("com.anypayx.Invoice.created.v1")), [RULES.SHAPE]);
 });
 
 test("rule past-tense: actions must be past tense", () => {
-  assert.deepEqual(rules(lintTypeName("com.anypay.invoice.create.v1")), [RULES.PAST_TENSE]);
-  assert.deepEqual(rules(lintTypeName("com.anypay.payment.confirming.v1")), [RULES.PAST_TENSE]);
-  assert.deepEqual(lintTypeName("com.anypay.invoice.paid.v1"), []);
-  assert.deepEqual(lintTypeName("com.anypay.invoice.cancelled.v1"), []);
+  assert.deepEqual(rules(lintTypeName("com.anypayx.invoice.create.v1")), [RULES.PAST_TENSE]);
+  assert.deepEqual(rules(lintTypeName("com.anypayx.payment.confirming.v1")), [RULES.PAST_TENSE]);
+  assert.deepEqual(lintTypeName("com.anypayx.invoice.paid.v1"), []);
+  assert.deepEqual(lintTypeName("com.anypayx.invoice.cancelled.v1"), []);
 });
 
 test("naming_exceptions allow a listed non-past action", () => {
-  assert.deepEqual(lintTypeName("com.anypay.payment.confirming.v1", ["confirming"]), []);
-  const type = "com.anypay.payment.confirming.v1";
+  assert.deepEqual(lintTypeName("com.anypayx.payment.confirming.v1", ["confirming"]), []);
+  const type = "com.anypayx.payment.confirming.v1";
   const root = fixture({
     registry: registryYaml([{ type }], "[confirming]"),
     schemas: { [`${type}.json`]: schemaFor(type) },
@@ -113,7 +114,7 @@ test("naming_exceptions allow a listed non-past action", () => {
 });
 
 test("lintEvents reports a bad name from the registry", () => {
-  const type = "com.anypay.invoice.create.v1";
+  const type = "com.anypayx.invoice.create.v1";
   const root = fixture({ registry: registryYaml([{ type }]), schemas: { [`${type}.json`]: schemaFor(type) } });
   assert.deepEqual(rules(lintEvents(root)), [RULES.PAST_TENSE]);
 });

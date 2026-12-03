@@ -23,12 +23,12 @@ const validatorFor = (type) => ajv.getSchema(`${registry.schema_base_url}${type}
 const example = (type) => structuredClone(validatorFor(type).schema.examples[0]);
 
 const SIX = [
-  "com.anypay.invoice.created.v1",
-  "com.anypay.invoice.paid.v1",
-  "com.anypay.invoice.cancelled.v1",
-  "com.anypay.payment.confirming.v1",
-  "com.anypay.payment.confirmed.v1",
-  "com.anypay.payment.failed.v1",
+  "com.anypayx.invoice.created.v1",
+  "com.anypayx.invoice.paid.v1",
+  "com.anypayx.invoice.cancelled.v1",
+  "com.anypayx.payment.confirming.v1",
+  "com.anypayx.payment.confirmed.v1",
+  "com.anypayx.payment.failed.v1",
 ];
 
 test("the registry has the six invoice and payment v1 events", () => {
@@ -57,7 +57,7 @@ test("account_id and app_id are optional integers", () => {
 });
 
 test("decision hash vs txid: payment events require txid and reject hash-only payments", () => {
-  for (const type of SIX.filter((t) => t !== "com.anypay.invoice.created.v1" && t !== "com.anypay.invoice.cancelled.v1")) {
+  for (const type of SIX.filter((t) => t !== "com.anypayx.invoice.created.v1" && t !== "com.anypayx.invoice.cancelled.v1")) {
     const v = validatorFor(type);
     const doc = example(type);
     doc.payment.hash = doc.payment.txid;
@@ -67,8 +67,8 @@ test("decision hash vs txid: payment events require txid and reject hash-only pa
 });
 
 test("decision quote: amount is a decimal string, value is not accepted", () => {
-  const v = validatorFor("com.anypay.invoice.created.v1");
-  const doc = example("com.anypay.invoice.created.v1");
+  const v = validatorFor("com.anypayx.invoice.created.v1");
+  const doc = example("com.anypayx.invoice.created.v1");
   assert.equal(v({ ...doc, invoice: { ...doc.invoice, quote: { value: "0.01", currency: "BTC" } } }), false);
   assert.equal(v({ ...doc, invoice: { ...doc.invoice, quote: { amount: 0.01, currency: "BTC" } } }), false, "number");
   assert.equal(v({ ...doc, invoice: { ...doc.invoice, quote: { amount: "1e-2", currency: "BTC" } } }), false, "exponent");
@@ -81,20 +81,20 @@ test("status values per event", () => {
     mutate(doc);
     return validatorFor(type)(doc);
   };
-  assert.equal(set("com.anypay.invoice.created.v1", (d) => (d.invoice.status = "paid")), false);
-  assert.equal(set("com.anypay.invoice.cancelled.v1", (d) => (d.invoice.status = "unpaid")), false);
-  assert.equal(set("com.anypay.payment.confirmed.v1", (d) => (d.payment.status = "confirming")), false);
-  assert.equal(set("com.anypay.payment.failed.v1", (d) => (d.payment.status = "confirmed")), false);
-  assert.equal(set("com.anypay.payment.confirming.v1", (d) => (d.invoice.status = "paid")), false);
-  assert.ok(set("com.anypay.invoice.paid.v1", (d) => (d.invoice.status = "confirming")));
+  assert.equal(set("com.anypayx.invoice.created.v1", (d) => (d.invoice.status = "paid")), false);
+  assert.equal(set("com.anypayx.invoice.cancelled.v1", (d) => (d.invoice.status = "unpaid")), false);
+  assert.equal(set("com.anypayx.payment.confirmed.v1", (d) => (d.payment.status = "confirming")), false);
+  assert.equal(set("com.anypayx.payment.failed.v1", (d) => (d.payment.status = "confirmed")), false);
+  assert.equal(set("com.anypayx.payment.confirming.v1", (d) => (d.invoice.status = "paid")), false);
+  assert.ok(set("com.anypayx.invoice.paid.v1", (d) => (d.invoice.status = "confirming")));
 });
 
 test("payment.confirmed requires the confirmation block", () => {
-  const v = validatorFor("com.anypay.payment.confirmed.v1");
-  const doc = example("com.anypay.payment.confirmed.v1");
+  const v = validatorFor("com.anypayx.payment.confirmed.v1");
+  const doc = example("com.anypayx.payment.confirmed.v1");
   delete doc.confirmation;
   assert.equal(v(doc), false);
-  const doc2 = example("com.anypay.payment.confirmed.v1");
+  const doc2 = example("com.anypayx.payment.confirmed.v1");
   doc2.confirmation.height = "693756";
   assert.equal(v(doc2), false);
 });

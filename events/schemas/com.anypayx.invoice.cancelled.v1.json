@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.invoice.cancelled.v1.json",
+  "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.cancelled.v1.json",
   "title": "Invoice cancelled (v1)",
-  "description": "Data for com.anypay.invoice.cancelled.v1. Fires when an unpaid invoice is cancelled. Server today: lib/invoices.ts cancelInvoice, wire topic invoice.cancelled.",
+  "description": "Data for com.anypayx.invoice.cancelled.v1. Fires when an unpaid invoice is cancelled. Server today: lib/invoices.ts cancelInvoice, wire topic invoice.cancelled.",
   "type": "object",
   "required": [
     "invoice"
