@@ -120,7 +120,8 @@ If you're building a client library or SDK for Anypay:
 3. Use the generated event types in `generated/` (TypeScript, Python, Go, Rust, PHP, Swift, Kotlin, C# and C++);
    see [generated/README.md](generated/README.md)
 4. Use the test vectors in `vectors/` to validate your implementation
-5. Run the conformance harness in `harness/` to ensure compliance (once implemented)
+5. Check the events your repository emits and consumes with [anypay-events-check](docs/events-check.md)
+6. Run the conformance harness in `harness/` to ensure compliance (once implemented)
 
 ### For Contributors
 

@@ -1,0 +1,4 @@
+{
+  "name": "anypay/anypay",
+  "emit": { "paths": ["src"] }
+}
