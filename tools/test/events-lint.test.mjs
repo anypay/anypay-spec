@@ -271,3 +271,16 @@ test("envelope: traceparent must be W3C format", () => {
   assert.equal(v({ ...validEnvelope(), traceparent: "abc" }), false);
   assert.equal(v({ ...validEnvelope(), traceparent: "00-00000000000000000000000000000000-00f067aa0ba902b7-01" }), false);
 });
+
+test("rule legacy-topic: a legacy_topic may map to one type only", () => {
+  const other = "com.anypayx.invoice.updated.v1";
+  const yaml = registryYaml([{ type: GOOD }, { type: other }]).replace(
+    /( {2}- type: (com\.anypayx\.invoice\.(created|updated)\.v1)\n)/g,
+    "$1    legacy_topic: invoice.created\n",
+  );
+  const root = fixture({
+    registry: yaml,
+    schemas: { [`${GOOD}.json`]: schemaFor(GOOD), [`${other}.json`]: schemaFor(other) },
+  });
+  assert.deepEqual(rules(lintEvents(root)), [RULES.LEGACY_TOPIC]);
+});

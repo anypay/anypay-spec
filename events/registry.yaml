@@ -6,6 +6,9 @@
 #
 # Naming: com.anypayx.<resource>.<action>.v<N> (reverse DNS, past tense, versioned).
 # The namespace is always com.anypayx, never com.anypay or a bare anypay. prefix.
+# legacy_topic is the server's wire topic today; the legacy webhook normalizer
+# (docs/legacy-webhook-normalizer.md) uses it to map topics to types.
+#
 # Each event data schema lives in events/schemas/<type>.json and its $id (and the
 # envelope `dataschema`) must equal schema_base_url plus the file name.
 
@@ -25,6 +28,7 @@ shared_schemas:
 
 events:
   - type: com.anypayx.invoice.created.v1
+    legacy_topic: invoice.created
     source: /anypay/api
     subject: Invoice uid
     producers:
@@ -39,6 +43,7 @@ events:
     description: An invoice was created. Quote uses amount as a decimal string (D3).
     fires_when: When an invoice is created and saved with status unpaid (createInvoice in anypay/anypay).
   - type: com.anypayx.invoice.paid.v1
+    legacy_topic: invoice.paid
     source: /anypay/api
     subject: Invoice uid
     producers:
@@ -54,6 +59,7 @@ events:
     description: An invoice was paid. The payment id is txid; legacy hash is normalizer-only.
     fires_when: When an invoice is paid by a transaction the server accepted (completePayment in anypay/anypay).
   - type: com.anypayx.invoice.cancelled.v1
+    legacy_topic: invoice.cancelled
     source: /anypay/api
     subject: Invoice uid
     producers:
@@ -68,6 +74,7 @@ events:
     description: An unpaid invoice was cancelled.
     fires_when: When an unpaid invoice is cancelled (cancelInvoice in anypay/anypay).
   - type: com.anypayx.payment.confirming.v1
+    legacy_topic: payment.confirming
     source: /anypay/api
     subject: Invoice uid
     producers:
@@ -82,6 +89,7 @@ events:
     description: A payment was accepted and is waiting for a block confirmation.
     fires_when: When a payment transaction is accepted and broadcast but not yet confirmed on chain.
   - type: com.anypayx.payment.confirmed.v1
+    legacy_topic: payment.confirmed
     source: /anypay/api
     subject: Invoice uid
     producers:
@@ -96,6 +104,7 @@ events:
     description: A payment was confirmed in a block.
     fires_when: When a payment is confirmed in a block and the invoice becomes paid.
   - type: com.anypayx.payment.failed.v1
+    legacy_topic: payment.failed
     source: /anypay/api
     subject: Invoice uid
     producers:
