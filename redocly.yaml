@@ -1,0 +1,10 @@
+# Redocly CLI config for `npm run openapi:lint`.
+extends:
+  - recommended
+rules:
+  # Some routes have no meaningful 4xx (public reads); the server documents none.
+  operation-4xx-response: 'off'
+  # The server serves `/r/{uid}` and `/r` and similar sibling paths on purpose.
+  no-ambiguous-paths: 'off'
+  # Operations without a body schema exist where the server returns an undocumented shape.
+  operation-2xx-response: error
