@@ -118,7 +118,13 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Lint openapi/anypay.yaml
+      - name: Bundled OpenAPI is current
+        run: npm run openapi:bundle:check
+
+      - name: Events are $refs to their schema files, no copied shapes
+        run: npm run openapi:events
+
+      - name: Lint openapi/anypay.yaml and the bundle
         run: npm run openapi:lint
 
   codegen:

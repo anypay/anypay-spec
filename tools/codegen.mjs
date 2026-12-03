@@ -142,8 +142,8 @@ function listFiles(dir, base = dir) {
 }
 
 // Files under generated/ that codegen does not write: its README and the
-// output of other generators (tools/catalog.mjs).
-const KEEP = new Set(["README.md", "asyncapi.yaml"]);
+// output of other generators (tools/catalog.mjs, tools/openapi-bundle.mjs).
+const KEEP = new Set(["README.md", "asyncapi.yaml", "openapi.bundled.yaml"]);
 
 function main() {
   const check = process.argv.includes("--check");
