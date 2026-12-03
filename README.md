@@ -71,11 +71,19 @@ Every Anypay event is registered in [events/registry.yaml](events/registry.yaml)
    `vectors/normalizer/`.
 4. Optionally add a full envelope under `vectors/events/`. CI validates it against the envelope schema and the
    registered data schema.
-5. Run the checks before you push:
+5. Regenerate the language types and commit `generated/` with the schema (CI fails if it is stale):
 
    ```bash
-   npm run events:lint   # registry, envelope, naming, $id, examples and vectors
-   npm run events:test   # tests for each lint rule and the envelope schema
+   npm run codegen
+   ```
+
+6. Run the checks before you push:
+
+   ```bash
+   npm run events:lint     # registry, envelope, naming, $id, examples and vectors
+   npm run codegen:check   # generated/ matches the schemas
+   npm run events:test     # tests for each lint rule, the envelope schema and codegen
+   npm run codegen:smoke   # each generated language parses every vector (needs the toolchains)
    ```
 
 Envelope rules (see [events/envelope.schema.json](events/envelope.schema.json)): `specversion` is `1.0`,
@@ -101,8 +109,10 @@ If you're building a client library or SDK for Anypay:
 
 1. Review the OpenAPI specifications in `openapi/`
 2. Review the CloudEvents schemas in `events/schemas/` and `events/registry.yaml`
-3. Use the test vectors in `vectors/` to validate your implementation
-4. Run the conformance harness in `harness/` to ensure compliance (once implemented)
+3. Use the generated event types in `generated/` (TypeScript, Python, Go, Rust, PHP, Swift, Kotlin, C# and C++);
+   see [generated/README.md](generated/README.md)
+4. Use the test vectors in `vectors/` to validate your implementation
+5. Run the conformance harness in `harness/` to ensure compliance (once implemented)
 
 ### For Contributors
 

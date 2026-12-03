@@ -10,10 +10,13 @@
     "lint:links": "markdown-link-check README.md CONTRIBUTING.md VERSIONING.md AGENTS.md",
     "events:lint": "node tools/lint-events.mjs",
     "events:test": "node --test tools/test/*.test.mjs",
-    "test": "npm run lint && npm run events:lint && npm run events:compat && npm run openapi:lint && npm run events:test",
+    "test": "npm run lint && npm run events:lint && npm run events:compat && npm run codegen:check && npm run openapi:lint && npm run events:test",
     "openapi:lint": "redocly lint openapi/anypay.yaml",
     "vectors:test": "node --test tools/test/vectors.test.mjs",
-    "events:compat": "node tools/compat-events.mjs"
+    "events:compat": "node tools/compat-events.mjs",
+    "codegen": "node tools/codegen.mjs",
+    "codegen:check": "node tools/codegen.mjs --check",
+    "codegen:smoke": "node tools/codegen-smoke.mjs"
   },
   "repository": {
     "type": "git",
@@ -34,10 +37,13 @@
   "homepage": "https://github.com/anypay/anypay-spec#readme",
   "devDependencies": {
     "@redocly/cli": "2.78.0",
+    "@types/node": "20.19.43",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "markdown-link-check": "^3.15.0",
     "markdownlint-cli2": "^0.24.2",
+    "quicktype": "26.0.0",
+    "typescript": "7.0.2",
     "yaml": "^2.9.1"
   }
 }
