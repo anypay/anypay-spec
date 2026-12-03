@@ -16,7 +16,8 @@
     "events:compat": "node tools/compat-events.mjs",
     "codegen": "node tools/codegen.mjs",
     "codegen:check": "node tools/codegen.mjs --check",
-    "codegen:smoke": "node tools/codegen-smoke.mjs"
+    "codegen:smoke": "node tools/codegen-smoke.mjs",
+    "live": "node live/run.mjs"
   },
   "repository": {
     "type": "git",
