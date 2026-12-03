@@ -7,6 +7,20 @@ All six were approved by Steven on 2026-12-03, when he accepted the recommended 
 details for clients (U1 to U9 and the legacy formats) are in [wire-decisions.md](wire-decisions.md) and the
 [legacy webhook normalizer](legacy-webhook-normalizer.md).
 
+## Product principles
+
+These are product-level principles, not wire decisions. Steven decided them on December 2, 2026, at about
+11:45 PM America/Chicago (CT). The chain list and Lightning were refined later the same evening.
+
+- **Non-custodial:** Anypay never holds funds. Funds always go directly from buyer to seller.
+- **Hosted and self-hosted:** both options exist for developers. It is not either/or.
+- **Multi-chain:** Anypay is open to other chains, not Bitcoin-only and not Bitcoin-first. Named chains include
+  Ethereum, XRP, Solana, and whatever chains are getting volume. Lightning is equally important as on-chain
+  Bitcoin, not a secondary option. Bitcoin regtest is one dev-sandbox feature; other chains' test networks are
+  future work.
+
+Pricing is still an open decision.
+
 | Id | Decision | Status |
 | --- | --- | --- |
 | D3 | Money field is `amount`, not `value`; canonical payment URI is `pay:?r={base}/r/{uid}` | Approved earlier |
