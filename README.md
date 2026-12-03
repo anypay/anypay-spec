@@ -97,6 +97,15 @@ Envelope rules (see [events/envelope.schema.json](events/envelope.schema.json)):
 `datacontenttype` is `application/json`, `actor` is `user:<id>`, `agent:<id>` or `system:<id>` and never a raw email,
 and `traceparent` is a W3C trace context value. Breaking changes need a new `.v<N>`; see [VERSIONING.md](VERSIONING.md).
 
+## Schemas site
+
+`npm run docs:build` writes `dist-docs/` (build output, never committed): the static site for
+`https://anypayx.com/docs/cloud-events-json-schemas/`, with an index, `latest/` and `v1/` pages, a page per event,
+the raw schema files at their `$id` URLs, `CATALOG.md`, `asyncapi.yaml`, the bundled `openapi.yaml`, `llms.txt` and a
+`_headers` file that allows cross-origin reads of the schemas. The pages need no JavaScript. CI checks every
+internal link and `$id`, and uploads `dist-docs` as an artifact on every merge to `main`. Hosting it is a separate
+step.
+
 ## Legacy webhooks
 
 Until the legacy-format cutoff, the server still sends `{topic, payload}` messages and flat invoice rows. Every
