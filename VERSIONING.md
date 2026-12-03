@@ -27,10 +27,10 @@ The repository itself is versioned using Git tags in the format `vX.Y`:
 
 ### Release Process
 
-1. Update `CHANGELOG.md` (once created) with the changes in the release
-2. Commit all changes to `main`
-3. Create a Git tag: `git tag -a vX.Y -m "Release vX.Y"`
-4. Push the tag: `git push origin vX.Y`
+Follow the release checklist in [docs/spec-versioning.md](docs/spec-versioning.md#release-checklist-for-the-spec).
+Tags are signed (`git tag -s vX.Y`) and created only by Steven, never by an automated worker. Each client declares
+the release it implements as `spec_version` in its `capabilities.json`, and a reusable check fails a client that is a
+minor version behind or misses a required primitive.
 
 Releases are immutable. Once a tag is published, its contents do not change. Bug fixes and corrections go in the next release.
 

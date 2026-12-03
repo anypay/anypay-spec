@@ -1,0 +1,19 @@
+name: anypay-capabilities-check
+description: >-
+  Fails an Anypay client when its capabilities.json declares a spec_version other than this spec's vX.Y (a minor
+  behind included), leaves out a primitive, changes its level, or does not implement a MUST primitive (PHP may
+  omit P11 only). Checks against the spec at the ref of this action.
+inputs:
+  manifest:
+    description: Path to the client's capability manifest.
+    required: false
+    default: capabilities.json
+runs:
+  using: composite
+  steps:
+    - name: Check capabilities.json
+      shell: bash
+      env:
+        MANIFEST: ${{ inputs.manifest }}
+        SPEC: ${{ github.action_path }}/../..
+      run: node "$SPEC/tools/capabilities-check.mjs" --manifest "$MANIFEST" --spec-root "$SPEC"
