@@ -170,3 +170,9 @@ test("decision D-5: payment.failed is deprecated in the registry and its schema"
   assert.equal(validatorFor("com.anypayx.payment.failed.v1").schema.deprecated, true);
   assert.notEqual(registry.events.find((e) => e.type === "com.anypayx.payment.reverted.v1").status, "deprecated");
 });
+
+test("the five core types are stable (D-1 to D-4 settled)", () => {
+  for (const t of ["invoice.created", "invoice.paid", "invoice.cancelled", "payment.confirming", "payment.confirmed"]) {
+    assert.equal(registry.events.find((e) => e.type === `com.anypayx.${t}.v1`).status, "stable", t);
+  }
+});

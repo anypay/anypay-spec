@@ -18,6 +18,15 @@ details for clients (U1 to U9 and the legacy formats) are in [wire-decisions.md]
 | D-6 | Schemas live under `https://anypayx.com/docs/cloud-events-json-schemas/schemas/` | Approved 2026-12-03 |
 | POST /r options | Clients send `options.webhook_url`, `redirect_url` and `memo` | Approved 2026-12-03 |
 
+## Stability
+
+With D-1 to D-4 settled, the five core types are `stable` from spec version 0.2.0:
+`com.anypayx.invoice.created.v1`, `invoice.paid.v1`, `invoice.cancelled.v1`, `payment.confirming.v1` and
+`payment.confirmed.v1`. Once a `v*` tag contains them, `npm run events:compat` blocks any breaking change to them;
+a breaking change needs a `.v2` type. `payment.failed.v1` is `deprecated` (D-5). The eight server events added in
+[#22](https://github.com/anypay/anypay-spec/pull/22) stay `draft` until their payloads are confirmed against a live
+server, because the server does not emit those payload shapes yet.
+
 ## D3: `amount`, and the `pay:` URI
 
 - **Decision:** money in requests and events is `amount`, never `value`. The canonical payment URI built by clients
