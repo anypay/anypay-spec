@@ -273,9 +273,9 @@ test("envelope: traceparent must be W3C format", () => {
 });
 
 test("rule legacy-topic: a legacy_topic may map to one type only", () => {
-  const other = "com.anypay.invoice.updated.v1";
+  const other = "com.anypayx.invoice.updated.v1";
   const yaml = registryYaml([{ type: GOOD }, { type: other }]).replace(
-    /( {2}- type: (com\.anypay\.invoice\.(created|updated)\.v1)\n)/g,
+    /( {2}- type: (com\.anypayx\.invoice\.(created|updated)\.v1)\n)/g,
     "$1    legacy_topic: invoice.created\n",
   );
   const root = fixture({

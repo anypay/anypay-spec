@@ -21,10 +21,10 @@
   },
   "expected": {
     "kind": "event",
-    "type": "com.anypay.invoice.created.v1",
+    "type": "com.anypayx.invoice.created.v1",
     "source": "/anypay/api",
     "subject": "F28WujS5X",
-    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.invoice.created.v1.json",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.created.v1.json",
     "data": {
       "invoice": {
         "uid": "F28WujS5X",

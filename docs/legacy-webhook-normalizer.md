@@ -74,17 +74,16 @@ Topics registered today:
 
 | Legacy topic | Event type |
 | --- | --- |
-| `invoice.created` | `com.anypay.invoice.created.v1` |
-| `invoice.paid` | `com.anypay.invoice.paid.v1` |
-| `invoice.cancelled` | `com.anypay.invoice.cancelled.v1` |
-| `payment.confirming` | `com.anypay.payment.confirming.v1` |
-| `payment.confirmed` | `com.anypay.payment.confirmed.v1` |
-| `payment.failed` | `com.anypay.payment.failed.v1` |
+| `invoice.created` | `com.anypayx.invoice.created.v1` |
+| `invoice.paid` | `com.anypayx.invoice.paid.v1` |
+| `invoice.cancelled` | `com.anypayx.invoice.cancelled.v1` |
+| `payment.confirming` | `com.anypayx.payment.confirming.v1` |
+| `payment.confirmed` | `com.anypayx.payment.confirmed.v1` |
+| `payment.failed` | `com.anypayx.payment.failed.v1` |
 
 Every other topic passes through raw. This includes `price.updated`, `payment.reverted` and the WebSocket control
 messages, even after they get a v1 schema. A topic is mapped only when its registry entry has a `legacy_topic` and
-this spec has a row for it in the [field mapping](#field-mapping), with vectors, in the same PR. The event type prefix is set by the registry and is under review. The table above shows what the
-registry says today.
+this spec has a row for it in the [field mapping](#field-mapping), with vectors, in the same PR.
 
 ### 2. Flat invoice row
 
@@ -197,8 +196,8 @@ the schema.
 | D-5: `payment.failed` has no producer | `payment.failed` is mapped. `payment.reverted` and unpaid flat rows pass through raw. | If `payment.reverted` gets a schema, register its `legacy_topic` and add vectors. |
 | D-6: `schema_base_url` | `dataschema` is built from the registry value. | Nothing in the normalizer changes. The vectors' `dataschema` strings change with the registry. |
 
-The event type prefix in the registry (`com.anypay.` today) is also under review. The normalizer reads type names
-from the registry, so a rename changes the registry and the vectors' `type` strings, not the normalizer.
+Event types use the `com.anypayx.` namespace. The normalizer reads type names from the registry, so a later rename
+changes the registry and the vectors' `type` strings, not the normalizer.
 
 ## Gaps
 

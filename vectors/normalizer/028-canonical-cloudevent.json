@@ -5,11 +5,11 @@
     "specversion": "1.0",
     "id": "vec-invoice-cancelled-001",
     "source": "/anypay/api",
-    "type": "com.anypay.invoice.cancelled.v1",
+    "type": "com.anypayx.invoice.cancelled.v1",
     "time": "2026-12-02T21:00:00Z",
     "subject": "F28WujS5X",
     "datacontenttype": "application/json",
-    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.invoice.cancelled.v1.json",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.cancelled.v1.json",
     "data": {
       "invoice": {
         "uid": "F28WujS5X",
@@ -23,11 +23,11 @@
       "specversion": "1.0",
       "id": "vec-invoice-cancelled-001",
       "source": "/anypay/api",
-      "type": "com.anypay.invoice.cancelled.v1",
+      "type": "com.anypayx.invoice.cancelled.v1",
       "time": "2026-12-02T21:00:00Z",
       "subject": "F28WujS5X",
       "datacontenttype": "application/json",
-      "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.invoice.cancelled.v1.json",
+      "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.cancelled.v1.json",
       "data": {
         "invoice": {
           "uid": "F28WujS5X",

@@ -21,10 +21,10 @@
   },
   "expected": {
     "kind": "event",
-    "type": "com.anypay.invoice.paid.v1",
+    "type": "com.anypayx.invoice.paid.v1",
     "source": "/anypay/api",
     "subject": "TJBAW97r_",
-    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.invoice.paid.v1.json",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.paid.v1.json",
     "data": {
       "invoice": {
         "uid": "TJBAW97r_",

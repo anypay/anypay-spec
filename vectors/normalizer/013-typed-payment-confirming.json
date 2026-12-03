@@ -21,10 +21,10 @@
   },
   "expected": {
     "kind": "event",
-    "type": "com.anypay.payment.confirming.v1",
+    "type": "com.anypayx.payment.confirming.v1",
     "source": "/anypay/api",
     "subject": "TJBAW97r_",
-    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypay.payment.confirming.v1.json",
+    "dataschema": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.payment.confirming.v1.json",
     "data": {
       "invoice": {
         "uid": "TJBAW97r_",
