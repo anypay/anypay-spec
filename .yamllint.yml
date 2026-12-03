@@ -28,4 +28,5 @@ rules:
 ignore: |
   node_modules/
   generated/
+  dist-docs/
   .github/
