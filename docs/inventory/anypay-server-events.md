@@ -238,12 +238,11 @@ fails validation.
 | `webhook.sent` | `com.anypayx.webhook.sent.v1` | `url`, `payload`, `response_body`, `error` |
 | `webhook.failed` | `com.anypayx.webhook.failed.v1` | `url`, `payload`, `response_body`, `error` |
 
-Defaults chosen while decisions are pending, to confirm with Steven:
+Decided on 2026-12-03 (see [decisions.md](../decisions.md)):
 
-- `payment.reverted` and `payment.failed` describe the same occurrence. Both stay `draft`; the server emits only
-  `payment.reverted`.
-- `price.updated` `value` is documented as units of `currency` per one `base_currency`. **UNCERTAIN**: confirm live.
-- `webhook.sent` and `webhook.failed` are designed from the `Webhooks` table because today's payload serializes to `{}`.
+- D-5: `payment.reverted` replaces `payment.failed`, which is now `deprecated`.
+- Still to confirm live: `price.updated` `value` is units of `currency` per one `base_currency`, and the
+  `webhook.sent`/`webhook.failed` payloads are designed from the `Webhooks` table because today's payload is `{}`.
 
 Not registered, with the reason:
 

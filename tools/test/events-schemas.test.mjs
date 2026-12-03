@@ -163,3 +163,10 @@ test("invoice.external_id is an optional string on the invoice and payment event
     assert.equal(v(doc), false, `${type}: external_id must be a string`);
   }
 });
+
+test("decision D-5: payment.failed is deprecated in the registry and its schema", () => {
+  const entry = registry.events.find((e) => e.type === "com.anypayx.payment.failed.v1");
+  assert.equal(entry.status, "deprecated");
+  assert.equal(validatorFor("com.anypayx.payment.failed.v1").schema.deprecated, true);
+  assert.notEqual(registry.events.find((e) => e.type === "com.anypayx.payment.reverted.v1").status, "deprecated");
+});
