@@ -53,6 +53,9 @@ anypay-spec/
 
 ## Adding an event
 
+The decisions behind the contracts (txid, decimal strings, what `invoice.paid` means and more) are in
+[docs/decisions.md](docs/decisions.md).
+
 Every Anypay event is registered in [events/registry.yaml](events/registry.yaml) and described by a JSON Schema
 (draft 2020-12) in `events/schemas/`. To add one:
 
