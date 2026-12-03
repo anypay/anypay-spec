@@ -39,7 +39,7 @@ events:
       - merchant webhook receivers
     schema: com.anypayx.invoice.created.v1.json
     schema_version: 1
-    status: draft
+    status: stable
     description: An invoice was created. Quote uses amount as a decimal string (D3).
     fires_when: When an invoice is created and saved with status unpaid (createInvoice in anypay/anypay).
   - type: com.anypayx.invoice.paid.v1
@@ -55,7 +55,7 @@ events:
       - merchant webhook receivers
     schema: com.anypayx.invoice.paid.v1.json
     schema_version: 1
-    status: draft
+    status: stable
     description: An invoice was paid. The payment id is txid; legacy hash is normalizer-only.
     fires_when: When an invoice is paid by a transaction the server accepted (completePayment in anypay/anypay).
   - type: com.anypayx.invoice.cancelled.v1
@@ -70,7 +70,7 @@ events:
       - merchant webhook receivers
     schema: com.anypayx.invoice.cancelled.v1.json
     schema_version: 1
-    status: draft
+    status: stable
     description: An unpaid invoice was cancelled.
     fires_when: When an unpaid invoice is cancelled (cancelInvoice in anypay/anypay).
   - type: com.anypayx.payment.confirming.v1
@@ -85,7 +85,7 @@ events:
       - merchant webhook receivers
     schema: com.anypayx.payment.confirming.v1.json
     schema_version: 1
-    status: draft
+    status: stable
     description: A payment was accepted and is waiting for a block confirmation.
     fires_when: When a payment transaction is accepted and broadcast but not yet confirmed on chain.
   - type: com.anypayx.payment.confirmed.v1
@@ -100,7 +100,7 @@ events:
       - merchant webhook receivers
     schema: com.anypayx.payment.confirmed.v1.json
     schema_version: 1
-    status: draft
+    status: stable
     description: A payment was confirmed in a block.
     fires_when: When a payment is confirmed in a block and the invoice becomes paid.
   - type: com.anypayx.payment.failed.v1

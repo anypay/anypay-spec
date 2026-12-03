@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://anypayx.com/docs/cloud-events-json-schemas/schemas/com.anypayx.invoice.paid.v1.json",
   "title": "Invoice paid (v1)",
-  "description": "Data for com.anypayx.invoice.paid.v1. Fires when an invoice has been paid by a transaction that the server accepted. Server today: lib/pay/index.ts completePayment, wire topic invoice.paid. The payment id is `txid`; legacy `hash` is accepted only by the legacy normalizer. invoice.status is paid, or confirming when the chain needs confirmations before the invoice settles; payment.status is the payment record status at emit time (see docs/inventory/anypay-server-events.md, uncertain fields).",
+  "description": "Data for com.anypayx.invoice.paid.v1. Fires when an invoice has been paid by a transaction that the server accepted. Server today: lib/pay/index.ts completePayment, wire topic invoice.paid. The payment id is `txid`; legacy `hash` is accepted only by the legacy normalizer. invoice.status is paid, or confirming when the chain needs confirmations before the invoice settles; payment.status is the payment record status at emit time Decision D-4 (docs/decisions.md): invoice.paid means the server accepted the payment, not that it settled; payment.confirmed is the settlement signal.",
   "type": "object",
   "required": [
     "invoice",
