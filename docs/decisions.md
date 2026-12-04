@@ -19,10 +19,32 @@ These are product-level principles, not wire decisions. Steven decided them on D
   Bitcoin, not a secondary option. Bitcoin regtest is one dev-sandbox feature; other chains' test networks are
   future work.
 
-Pricing is still an open decision.
+## P-1: hosted and self-hosted pricing
+
+- **Decision:** Hosted pricing is H5. Hosted use is free up to $10,000 per month in processed
+  volume. In any month above that, the H2-style plan applies: $25 per month including a $25 fee
+  credit, then 0.8% of that month's completed live volume, billed separately (never taken in the
+  payment transaction), with a $15 cap per payment. Self-hosted tools (the spec, CLI, SDKs, server,
+  and the WooCommerce plugin) are S1: free and open source, with no feature gating. Paid support
+  (S3) can be added later on request.
+- **Rejected:** H4 (an in-transaction fee or payment split) because of legal and custody risk. S2
+  (open core) and S4 (dual licensing or a paid commercial license), so the open-source project keeps
+  its credibility with developers.
+- **Why:** Anypay is 100% non-custodial, so no cut is taken from the payment flow. The free volume
+  ceiling keeps developer adoption frictionless. The paid hosted tariff is competitive with
+  Zaprite's $25 plus capped 1% and Request Network's 0.9%.
+- **Effect:** No change to event schemas or the OpenAPI document. This is a product decision, not a
+  wire decision. Months at or under $10,000 bill nothing; months above $10,000 are billed as H2 on
+  the full month's volume, so the bill steps up just above the ceiling. That step-up should be
+  confirmed before a public launch. This decision must not appear as a public pricing page on
+  anypayx.com, or in a public post, until Steven approves a public launch.
+- **Decided:** 2026-12-04, 1:10 PM America/Chicago. Steven delegated the pricing pick (t113u).
+
+The labels H1–H5 and S1–S4 come from the internal pricing options analysis dated 2026-12-02.
 
 | Id | Decision | Status |
 | --- | --- | --- |
+| P-1 | Hosted H5 (free to $10,000/month, then H2-style billed separately) and self-hosted S1 (free OSS; S3 support later on request) | Decided 2026-12-04 |
 | D3 | Money field is `amount`, not `value`; canonical payment URI is `pay:?r={base}/r/{uid}` | Approved earlier |
 | D-1 | The payment id is `txid` | Approved 2026-12-03 |
 | D-2 | `quote.amount` replaces the server's `quote.value` | Approved 2026-12-03 |
