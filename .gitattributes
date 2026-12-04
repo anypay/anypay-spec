@@ -1,2 +1,3 @@
 generated/** linguist-generated=true
 generated/README.md linguist-generated=false
+events/CATALOG.md linguist-generated=true
