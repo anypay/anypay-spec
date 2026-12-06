@@ -10,6 +10,9 @@ All notable changes to the anypay-spec repository are listed here. The repositor
 - OpenAPI `webhooks` for every registered event type and an `invoiceWebhook` callback on invoice creation. Event
   payloads `$ref` the envelope and event schema files instead of copying them; `generated/openapi.bundled.yaml` is
   the bundled document, and `npm run openapi:events` fails on a missing webhook or a copied event shape (#12).
+- `anypay-events-check` (`tools/events-check.mjs`, `actions/events-check`): producer and consumer repositories check
+  that the event types they emit or consume are registered and not deprecated (#13). See
+  [docs/events-check.md](docs/events-check.md).
 
 ## 0.1.0 - 2026-12-03
 
