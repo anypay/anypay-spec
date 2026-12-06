@@ -13,6 +13,9 @@ All notable changes to the anypay-spec repository are listed here. The repositor
 - `anypay-events-check` (`tools/events-check.mjs`, `actions/events-check`): producer and consumer repositories check
   that the event types they emit or consume are registered and not deprecated (#13). See
   [docs/events-check.md](docs/events-check.md).
+- `npm run docs:build` writes `dist-docs/`, the static schemas site for
+  `anypayx.com/docs/cloud-events-json-schemas/` (index, `latest/`, `v1/`, a page per event, schema files at their
+  `$id` URLs, `llms.txt`); CI checks its links and uploads it as an artifact on merges to `main` (#14).
 
 ## 0.1.0 - 2026-12-03
 

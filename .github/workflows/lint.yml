@@ -23,7 +23,7 @@ jobs:
         run: npm install -g markdownlint-cli2
 
       - name: Run markdownlint
-        run: markdownlint-cli2 "**/*.md" "#node_modules" "#generated"
+        run: markdownlint-cli2 "**/*.md" "#node_modules" "#generated" "#dist-docs"
 
   yaml-lint:
     name: YAML Lint
@@ -220,3 +220,32 @@ jobs:
         run: |
           echo "producer-bad passed, but it emits an unregistered type"
           exit 1
+
+  docs:
+    name: Schemas site (dist-docs)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build dist-docs
+        run: npm run docs:build
+
+      - name: Links resolve and every $id matches
+        run: node --test tools/test/build-docs.test.mjs
+
+      - name: Upload dist-docs (merges to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-docs
+          path: dist-docs/
+          retention-days: 30

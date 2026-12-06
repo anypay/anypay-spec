@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "lint": "npm run lint:markdown && npm run lint:yaml && npm run lint:links",
-    "lint:markdown": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#generated\"",
+    "lint:markdown": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#generated\" \"#dist-docs\"",
     "lint:yaml": "yamllint -c .yamllint.yml .",
     "lint:links": "markdown-link-check README.md CONTRIBUTING.md VERSIONING.md AGENTS.md",
     "events:lint": "node tools/lint-events.mjs",
@@ -22,7 +22,8 @@
     "asyncapi:lint": "node tools/asyncapi-lint.mjs",
     "openapi:bundle": "node tools/openapi-bundle.mjs",
     "openapi:bundle:check": "node tools/openapi-bundle.mjs --check",
-    "openapi:events": "node tools/openapi-events-lint.mjs"
+    "openapi:events": "node tools/openapi-events-lint.mjs",
+    "docs:build": "node tools/build-docs.mjs"
   },
   "repository": {
     "type": "git",
