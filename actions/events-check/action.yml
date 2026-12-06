@@ -1,0 +1,31 @@
+name: anypay-events-check
+description: >-
+  Fails when the repository emits an Anypay event type that is not registered or is deprecated, or consumes
+  a type that is not registered. Uses the event registry at the ref of this action.
+inputs:
+  config:
+    description: Path to the manifest, relative to working-directory.
+    required: false
+    default: anypay-events.json
+  working-directory:
+    description: Directory the manifest paths are relative to.
+    required: false
+    default: .
+  strict:
+    description: Also fail on warnings (registry drift, non-literal event types).
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Check Anypay events
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        CONFIG: ${{ inputs.config }}
+        STRICT: ${{ inputs.strict }}
+        SPEC: ${{ github.action_path }}/../..
+      run: |
+        args=(--config "$CONFIG" --index "$SPEC/generated/index.json")
+        if [ "$STRICT" = "true" ]; then args+=(--strict); fi
+        node "$SPEC/tools/events-check.mjs" "${args[@]}"

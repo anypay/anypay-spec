@@ -1,0 +1,20 @@
+{
+  "$comment": "Spec-owned table of client primitives. Levels and names follow client-libraries-spec.md section 1. Entries with provisional: true have a name or level that still needs confirming against that table; until then every primitive is MUST.",
+  "primitives": [
+    { "id": "P1", "level": "MUST", "provisional": true },
+    { "id": "P2", "level": "MUST", "provisional": true },
+    { "id": "P3", "level": "MUST", "provisional": true },
+    { "id": "P4", "name": "invoices: create and list", "level": "MUST", "provisional": true },
+    { "id": "P5", "name": "invoices: get", "level": "MUST", "provisional": true },
+    { "id": "P6", "name": "invoices: cancel", "level": "MUST", "provisional": true },
+    { "id": "P7", "name": "payment requests: create (POST /r)", "level": "MUST", "provisional": true },
+    { "id": "P8", "name": "payment requests: cancel (DELETE /r/{uid})", "level": "MUST", "provisional": true },
+    { "id": "P9", "name": "payment options", "level": "MUST", "provisional": true },
+    { "id": "P9b", "name": "payment protocol: submit a payment", "level": "MUST", "provisional": true },
+    { "id": "P10", "level": "MUST", "provisional": true },
+    { "id": "P11", "level": "MUST", "may_omit": ["php"], "provisional": true },
+    { "id": "P12", "level": "MUST", "provisional": true },
+    { "id": "P13", "name": "account: login and my account", "level": "MUST", "provisional": true },
+    { "id": "P14", "level": "MUST", "provisional": true }
+  ]
+}

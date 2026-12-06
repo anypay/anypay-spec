@@ -7,6 +7,7 @@ This repository defines the contracts for Anypay's APIs and event streams, enabl
 ## Table of Contents
 
 - [Overview](#overview)
+- [Product principles](#product-principles)
 - [Repository Structure](#repository-structure)
 - [Adding an event](#adding-an-event)
 - [Getting Started](#getting-started)
@@ -26,6 +27,16 @@ The **anypay-spec** repository contains:
 - **Documentation** on API usage, event schemas, and integration patterns
 
 This repository is the source of truth for Anypay's public contracts. Client libraries, SDKs, and integrations should be built against these specifications.
+
+## Product principles
+
+Steven decided these product principles on December 2, 2026, at about 11:45 PM America/Chicago (CT). The chain list and Lightning were refined later the same evening. They apply to the product, not only to this spec repo. Wire-level contract decisions are in [docs/decisions.md](docs/decisions.md).
+
+- **Non-custodial:** Anypay never holds funds. Funds always go directly from buyer to seller.
+- **Hosted and self-hosted:** both options exist for developers. It is not either/or.
+- **Multi-chain:** Anypay is open to other chains, not Bitcoin-only and not Bitcoin-first. Named chains include Ethereum, XRP, Solana, and whatever chains are getting volume. Lightning is equally important as on-chain Bitcoin, not a secondary option. Bitcoin regtest is one dev-sandbox feature; other chains' test networks are future work.
+
+Pricing is still an open decision.
 
 ## Repository Structure
 
@@ -72,10 +83,14 @@ Every Anypay event is registered in [events/registry.yaml](events/registry.yaml)
    `vectors/normalizer/`.
 4. Optionally add a full envelope under `vectors/events/`. CI validates it against the envelope schema and the
    registered data schema.
-5. Regenerate the language types and commit `generated/` with the schema (CI fails if it is stale):
+5. Add the type's webhook to `openapi/anypay.yaml` (see [openapi/README.md](openapi/README.md)). Regenerate the
+   language types, the [event catalog](events/CATALOG.md), the AsyncAPI document and the bundled OpenAPI, and commit
+   them with the schema (CI fails if any is stale):
 
    ```bash
    npm run codegen
+   npm run catalog   # events/CATALOG.md and generated/asyncapi.yaml
+   npm run openapi:bundle   # generated/openapi.bundled.yaml
    ```
 
 6. Run the checks before you push:
@@ -83,6 +98,9 @@ Every Anypay event is registered in [events/registry.yaml](events/registry.yaml)
    ```bash
    npm run events:lint     # registry, envelope, naming, $id, examples and vectors
    npm run codegen:check   # generated/ matches the schemas
+   npm run catalog:check   # events/CATALOG.md and generated/asyncapi.yaml are current
+   npm run asyncapi:lint   # AsyncAPI parser rules, and every message example matches its payload
+   npm run openapi:events  # every type is an OpenAPI webhook that $refs its schema file
    npm run events:test     # tests for each lint rule, the envelope schema and codegen
    npm run codegen:smoke   # each generated language parses every vector (needs the toolchains)
    ```
@@ -90,6 +108,15 @@ Every Anypay event is registered in [events/registry.yaml](events/registry.yaml)
 Envelope rules (see [events/envelope.schema.json](events/envelope.schema.json)): `specversion` is `1.0`,
 `datacontenttype` is `application/json`, `actor` is `user:<id>`, `agent:<id>` or `system:<id>` and never a raw email,
 and `traceparent` is a W3C trace context value. Breaking changes need a new `.v<N>`; see [VERSIONING.md](VERSIONING.md).
+
+## Schemas site
+
+`npm run docs:build` writes `dist-docs/` (build output, never committed): the static site for
+`https://anypayx.com/docs/cloud-events-json-schemas/`, with an index, `latest/` and `v1/` pages, a page per event,
+the raw schema files at their `$id` URLs, `CATALOG.md`, `asyncapi.yaml`, the bundled `openapi.yaml`, `llms.txt` and a
+`_headers` file that allows cross-origin reads of the schemas. The pages need no JavaScript. CI checks every
+internal link and `$id`, and uploads `dist-docs` as an artifact on every merge to `main`. Hosting it is a separate
+step.
 
 ## Legacy webhooks
 
@@ -109,11 +136,14 @@ echo '{"topic":"invoice.paid","payload":{"invoice":{"uid":"abc","status":"paid"}
 If you're building a client library or SDK for Anypay:
 
 1. Review the OpenAPI specifications in `openapi/`
-2. Review the CloudEvents schemas in `events/schemas/` and `events/registry.yaml`
+2. Review the CloudEvents schemas in `events/schemas/` and `events/registry.yaml`, or the generated
+   [event catalog](events/CATALOG.md) and AsyncAPI 3.1 document (`generated/asyncapi.yaml`)
 3. Use the generated event types in `generated/` (TypeScript, Python, Go, Rust, PHP, Swift, Kotlin, C# and C++);
    see [generated/README.md](generated/README.md)
 4. Use the test vectors in `vectors/` to validate your implementation
-5. Run the conformance harness in `harness/` to ensure compliance (once implemented)
+5. Check the events your repository emits and consumes with [anypay-events-check](docs/events-check.md), and declare
+   your `spec_version` and primitives in `capabilities.json` ([docs/spec-versioning.md](docs/spec-versioning.md))
+6. Run the conformance harness in `harness/` to ensure compliance (once implemented)
 
 ### For Contributors
 
@@ -129,6 +159,7 @@ If you want to contribute schemas, API definitions, or documentation:
 - [CONTRIBUTING.md](CONTRIBUTING.md) - How to contribute
 - [VERSIONING.md](VERSIONING.md) - Versioning policy and release process
 - [AGENTS.md](AGENTS.md) - Rules for AI agents and Cloud Agents
+- [docs/decisions.md](docs/decisions.md) - Spec contract decisions and product principles
 - [docs/inventory/anypay-server-events.md](docs/inventory/anypay-server-events.md) - Inventory of every event the Anypay server emits or consumes
 
 Additional documentation will be added in the `docs/` directory as the specification evolves.

@@ -23,7 +23,7 @@ jobs:
         run: npm install -g markdownlint-cli2
 
       - name: Run markdownlint
-        run: markdownlint-cli2 "**/*.md" "#node_modules" "#generated"
+        run: markdownlint-cli2 "**/*.md" "#node_modules" "#generated" "#dist-docs"
 
   yaml-lint:
     name: YAML Lint
@@ -94,6 +94,12 @@ jobs:
       - name: Compatibility against the last released tag
         run: npm run events:compat
 
+      - name: Catalog and AsyncAPI are current
+        run: npm run catalog:check
+
+      - name: AsyncAPI lint
+        run: npm run asyncapi:lint
+
       - name: Lint rule tests
         run: npm run events:test
 
@@ -112,7 +118,13 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Lint openapi/anypay.yaml
+      - name: Bundled OpenAPI is current
+        run: npm run openapi:bundle:check
+
+      - name: Events are $refs to their schema files, no copied shapes
+        run: npm run openapi:events
+
+      - name: Lint openapi/anypay.yaml and the bundle
         run: npm run openapi:lint
 
   codegen:
@@ -164,5 +176,119 @@ jobs:
           cargo --version
           g++ --version
 
+      - name: Cache the Jackson jars for the Kotlin smoke test
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/anypay-smoke-jars
+          key: anypay-smoke-jars-jackson-2.17.2
+
       - name: Every language parses every vector
-        run: npm run codegen:smoke -- ts python go rust php swift kotlin csharp cpp
+        run: SMOKE_JAR_CACHE="$HOME/.cache/anypay-smoke-jars" npm run codegen:smoke -- ts python go rust php swift kotlin csharp cpp
+
+  events-check-action:
+    name: anypay-events-check action (fixtures)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Producer fixture passes
+        uses: ./actions/events-check
+        with:
+          working-directory: tools/test/fixtures/events-check/producer-ok
+
+      - name: Consumer fixture passes
+        uses: ./actions/events-check
+        with:
+          working-directory: tools/test/fixtures/events-check/consumer-ok
+          strict: "true"
+
+      - name: Producer fixture with an unregistered type fails
+        id: bad
+        continue-on-error: true
+        uses: ./actions/events-check
+        with:
+          working-directory: tools/test/fixtures/events-check/producer-bad
+
+      - name: The failing fixture must have failed
+        if: steps.bad.outcome != 'failure'
+        run: |
+          echo "producer-bad passed, but it emits an unregistered type"
+          exit 1
+
+  docs:
+    name: Schemas site (dist-docs)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build dist-docs
+        run: npm run docs:build
+
+      - name: Links resolve and every $id matches
+        run: node --test tools/test/build-docs.test.mjs
+
+      - name: Upload dist-docs (merges to main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-docs
+          path: dist-docs/
+          retention-days: 30
+
+  capabilities-check-action:
+    name: capabilities-check action (fixtures)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # Fixtures are written for v0.2; move the compliant ones to the current spec_version.
+      - name: Prepare manifests at the current spec_version
+        run: |
+          mkdir -p "$RUNNER_TEMP/caps"
+          node -e '
+            const fs = require("fs");
+            const v = "v" + require("./package.json").version.split(".").slice(0, 2).join(".");
+            for (const f of ["compliant-php.json", "violation-missing-must.json"]) {
+              const m = JSON.parse(fs.readFileSync("tools/test/fixtures/capabilities/" + f, "utf8"));
+              m.spec_version = v;
+              fs.writeFileSync(process.env.RUNNER_TEMP + "/caps/" + f, JSON.stringify(m));
+            }'
+
+      - name: Compliant PHP manifest passes
+        uses: ./actions/capabilities-check
+        with:
+          manifest: ${{ runner.temp }}/caps/compliant-php.json
+
+      - name: Manifest missing a MUST fails
+        id: bad
+        continue-on-error: true
+        uses: ./actions/capabilities-check
+        with:
+          manifest: ${{ runner.temp }}/caps/violation-missing-must.json
+
+      - name: The failing manifest must have failed
+        if: steps.bad.outcome != 'failure'
+        run: |
+          echo "violation-missing-must.json passed"
+          exit 1

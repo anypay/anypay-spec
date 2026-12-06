@@ -84,7 +84,7 @@ export function loadCodegenInputs(root) {
     const name = className(e.type);
     const raw = JSON.parse(fs.readFileSync(path.join(eventsDir, "schemas", e.schema), "utf8"));
     schemas[name] = prepare(resolveCommon(raw, common), name);
-    types.push({ type: e.type, name, status: e.status, schema: e.schema });
+    types.push({ type: e.type, name, status: e.status, schema: e.schema, producers: e.producers ?? [], consumers: e.consumers ?? [] });
   }
   return { types, schemas };
 }

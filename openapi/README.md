@@ -15,6 +15,22 @@ Check it with `npm run openapi:lint` (Redocly CLI, config in [`redocly.yaml`](..
 - `x-anypay-unknown: true`: could not be settled from code alone. Needs a live capture.
 - Money is a JSON number in REST today. Events use decimal strings (D3). Parse REST amounts as decimals.
 
+## Events and webhooks
+
+`webhooks` has one entry per registered event type. Its payload is the CloudEvents envelope
+(`$ref` to `../events/envelope.schema.json`) with `data` as a `$ref` to the type's file in `events/schemas/`, so
+each event shape is defined once. The invoice create operations and `POST /r` have an `invoiceWebhook` callback
+for the invoice's `webhook_url`; today the server still sends the legacy invoice row there (see
+[docs/legacy-webhook-normalizer.md](../docs/legacy-webhook-normalizer.md)). WebSocket delivery is in
+`generated/asyncapi.yaml`.
+
+- `npm run openapi:bundle` writes `generated/openapi.bundled.yaml`, this file with the event schemas inlined.
+  `npm run openapi:bundle:check` fails if it is stale.
+- `npm run openapi:events` fails if a registered type has no webhook, a webhook does not `$ref` its schema file,
+  or an object in this file has the same fields as the envelope or an event schema object (a copied shape).
+- `npm run openapi:lint` lints this file and the bundle. Examples in the event schema files are validated in the
+  bundle and by `events:lint`.
+
 ## Auth
 
 | Scheme | Server strategy | Header |
