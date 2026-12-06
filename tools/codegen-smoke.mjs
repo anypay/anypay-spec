@@ -302,10 +302,23 @@ for file in CommandLine.arguments.dropFirst() {
         "jackson-module-kotlin": "com/fasterxml/jackson/module/jackson-module-kotlin/2.17.2/jackson-module-kotlin-2.17.2.jar",
       };
       const cp = [];
+      // Maven Central rate-limits (429) shared CI runners, so jars are kept in
+      // SMOKE_JAR_CACHE (cached between CI runs) and fetched with exponential
+      // backoff from two mirrors of Central only when missing.
+      const cacheDir = process.env.SMOKE_JAR_CACHE || path.join(dir, "jars");
+      fs.mkdirSync(cacheDir, { recursive: true });
       for (const [name, p] of Object.entries(jars)) {
-        const f = path.join(dir, `${name}.jar`);
-        run("curl", ["-fsSL", "--retry", "5", "--retry-all-errors", "--retry-delay", "3", "-o", f,
-          `https://repo1.maven.org/maven2/${p}`]);
+        const f = path.join(cacheDir, path.basename(p));
+        if (!fs.existsSync(f)) {
+          const tmp = `${f}.part`;
+          let fetched = false;
+          for (const mirror of ["https://repo1.maven.org/maven2", "https://repo.maven.apache.org/maven2"]) {
+            const r = spawnSync("curl", ["-fsSL", "--retry", "6", "--retry-all-errors", "-o", tmp, `${mirror}/${p}`]);
+            if (r.status === 0) { fetched = true; break; }
+          }
+          if (!fetched) throw new Error(`could not download ${name} from Maven Central`);
+          fs.renameSync(tmp, f);
+        }
         cp.push(f);
       }
       fs.copyFileSync(path.join(GEN, "kotlin", "Events.kt"), path.join(dir, "Events.kt"));
