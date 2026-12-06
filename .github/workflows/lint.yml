@@ -184,3 +184,39 @@ jobs:
 
       - name: Every language parses every vector
         run: SMOKE_JAR_CACHE="$HOME/.cache/anypay-smoke-jars" npm run codegen:smoke -- ts python go rust php swift kotlin csharp cpp
+
+  events-check-action:
+    name: anypay-events-check action (fixtures)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Producer fixture passes
+        uses: ./actions/events-check
+        with:
+          working-directory: tools/test/fixtures/events-check/producer-ok
+
+      - name: Consumer fixture passes
+        uses: ./actions/events-check
+        with:
+          working-directory: tools/test/fixtures/events-check/consumer-ok
+          strict: "true"
+
+      - name: Producer fixture with an unregistered type fails
+        id: bad
+        continue-on-error: true
+        uses: ./actions/events-check
+        with:
+          working-directory: tools/test/fixtures/events-check/producer-bad
+
+      - name: The failing fixture must have failed
+        if: steps.bad.outcome != 'failure'
+        run: |
+          echo "producer-bad passed, but it emits an unregistered type"
+          exit 1

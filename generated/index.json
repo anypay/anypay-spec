@@ -21,85 +21,168 @@
       "type": "com.anypayx.account.created.v1",
       "class": "AccountCreatedV1",
       "status": "draft",
-      "schema": "com.anypayx.account.created.v1.json"
+      "schema": "com.anypayx.account.created.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": []
     },
     {
       "type": "com.anypayx.address.removed.v1",
       "class": "AddressRemovedV1",
       "status": "draft",
-      "schema": "com.anypayx.address.removed.v1.json"
+      "schema": "com.anypayx.address.removed.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": []
     },
     {
       "type": "com.anypayx.address.set.v1",
       "class": "AddressSetV1",
       "status": "draft",
-      "schema": "com.anypayx.address.set.v1.json"
+      "schema": "com.anypayx.address.set.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": []
     },
     {
       "type": "com.anypayx.invoice.cancelled.v1",
       "class": "InvoiceCancelledV1",
       "status": "stable",
-      "schema": "com.anypayx.invoice.cancelled.v1.json"
+      "schema": "com.anypayx.invoice.cancelled.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": [
+        "anypay-sdk",
+        "anypay-cli",
+        "merchant webhook receivers"
+      ]
     },
     {
       "type": "com.anypayx.invoice.created.v1",
       "class": "InvoiceCreatedV1",
       "status": "stable",
-      "schema": "com.anypayx.invoice.created.v1.json"
+      "schema": "com.anypayx.invoice.created.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": [
+        "anypay-sdk",
+        "anypay-cli",
+        "merchant webhook receivers"
+      ]
     },
     {
       "type": "com.anypayx.invoice.paid.v1",
       "class": "InvoicePaidV1",
       "status": "stable",
-      "schema": "com.anypayx.invoice.paid.v1.json"
+      "schema": "com.anypayx.invoice.paid.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": [
+        "anypay-sdk",
+        "anypay-cli",
+        "anypay-woocommerce",
+        "merchant webhook receivers"
+      ]
     },
     {
       "type": "com.anypayx.payment.confirmed.v1",
       "class": "PaymentConfirmedV1",
       "status": "stable",
-      "schema": "com.anypayx.payment.confirmed.v1.json"
+      "schema": "com.anypayx.payment.confirmed.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": [
+        "anypay-sdk",
+        "anypay-cli",
+        "merchant webhook receivers"
+      ]
     },
     {
       "type": "com.anypayx.payment.confirming.v1",
       "class": "PaymentConfirmingV1",
       "status": "stable",
-      "schema": "com.anypayx.payment.confirming.v1.json"
+      "schema": "com.anypayx.payment.confirming.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": [
+        "anypay-sdk",
+        "anypay-cli",
+        "merchant webhook receivers"
+      ]
     },
     {
       "type": "com.anypayx.payment.failed.v1",
       "class": "PaymentFailedV1",
       "status": "deprecated",
-      "schema": "com.anypayx.payment.failed.v1.json"
+      "schema": "com.anypayx.payment.failed.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": [
+        "anypay-sdk",
+        "anypay-cli",
+        "merchant webhook receivers"
+      ]
     },
     {
       "type": "com.anypayx.payment.reverted.v1",
       "class": "PaymentRevertedV1",
       "status": "draft",
-      "schema": "com.anypayx.payment.reverted.v1.json"
+      "schema": "com.anypayx.payment.reverted.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": []
     },
     {
       "type": "com.anypayx.price.updated.v1",
       "class": "PriceUpdatedV1",
       "status": "draft",
-      "schema": "com.anypayx.price.updated.v1.json"
+      "schema": "com.anypayx.price.updated.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": [
+        "WebSocket clients of prices.subscribe"
+      ]
     },
     {
       "type": "com.anypayx.refund.paid.v1",
       "class": "RefundPaidV1",
       "status": "draft",
-      "schema": "com.anypayx.refund.paid.v1.json"
+      "schema": "com.anypayx.refund.paid.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": []
     },
     {
       "type": "com.anypayx.webhook.failed.v1",
       "class": "WebhookFailedV1",
       "status": "draft",
-      "schema": "com.anypayx.webhook.failed.v1.json"
+      "schema": "com.anypayx.webhook.failed.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": []
     },
     {
       "type": "com.anypayx.webhook.sent.v1",
       "class": "WebhookSentV1",
       "status": "draft",
-      "schema": "com.anypayx.webhook.sent.v1.json"
+      "schema": "com.anypayx.webhook.sent.v1.json",
+      "producers": [
+        "anypay/anypay"
+      ],
+      "consumers": []
     }
   ]
 }
