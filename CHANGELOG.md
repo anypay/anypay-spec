@@ -3,6 +3,11 @@
 All notable changes to the anypay-spec repository are listed here. The repository is versioned by Git tag; see
 [VERSIONING.md](VERSIONING.md).
 
+## Unreleased
+
+- Generated event catalog `events/CATALOG.md` and AsyncAPI 3.1 document `generated/asyncapi.yaml`, both checked for
+  staleness in CI; `npm run asyncapi:lint` validates the AsyncAPI document and its message examples (#11).
+
 ## 0.1.0 - 2026-12-03
 
 First release. Version 0.x means the specification is usable but not yet declared 1.0.

@@ -94,6 +94,12 @@ jobs:
       - name: Compatibility against the last released tag
         run: npm run events:compat
 
+      - name: Catalog and AsyncAPI are current
+        run: npm run catalog:check
+
+      - name: AsyncAPI lint
+        run: npm run asyncapi:lint
+
       - name: Lint rule tests
         run: npm run events:test
 

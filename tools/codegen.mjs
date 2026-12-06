@@ -141,8 +141,9 @@ function listFiles(dir, base = dir) {
   return out.sort();
 }
 
-// Files under generated/ that codegen does not write (docs, smoke harness).
-const KEEP = new Set(["README.md"]);
+// Files under generated/ that codegen does not write: its README and the
+// output of other generators (tools/catalog.mjs).
+const KEEP = new Set(["README.md", "asyncapi.yaml"]);
 
 function main() {
   const check = process.argv.includes("--check");
