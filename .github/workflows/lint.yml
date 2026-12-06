@@ -118,7 +118,13 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Lint openapi/anypay.yaml
+      - name: Bundled OpenAPI is current
+        run: npm run openapi:bundle:check
+
+      - name: Events are $refs to their schema files, no copied shapes
+        run: npm run openapi:events
+
+      - name: Lint openapi/anypay.yaml and the bundle
         run: npm run openapi:lint
 
   codegen:
@@ -170,5 +176,11 @@ jobs:
           cargo --version
           g++ --version
 
+      - name: Cache the Jackson jars for the Kotlin smoke test
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/anypay-smoke-jars
+          key: anypay-smoke-jars-jackson-2.17.2
+
       - name: Every language parses every vector
-        run: npm run codegen:smoke -- ts python go rust php swift kotlin csharp cpp
+        run: SMOKE_JAR_CACHE="$HOME/.cache/anypay-smoke-jars" npm run codegen:smoke -- ts python go rust php swift kotlin csharp cpp

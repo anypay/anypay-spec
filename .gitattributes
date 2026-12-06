@@ -1,3 +1,4 @@
 generated/** linguist-generated=true
 generated/README.md linguist-generated=false
 events/CATALOG.md linguist-generated=true
+generated/openapi.bundled.yaml linguist-generated=true

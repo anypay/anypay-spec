@@ -7,6 +7,9 @@ All notable changes to the anypay-spec repository are listed here. The repositor
 
 - Generated event catalog `events/CATALOG.md` and AsyncAPI 3.1 document `generated/asyncapi.yaml`, both checked for
   staleness in CI; `npm run asyncapi:lint` validates the AsyncAPI document and its message examples (#11).
+- OpenAPI `webhooks` for every registered event type and an `invoiceWebhook` callback on invoice creation. Event
+  payloads `$ref` the envelope and event schema files instead of copying them; `generated/openapi.bundled.yaml` is
+  the bundled document, and `npm run openapi:events` fails on a missing webhook or a copied event shape (#12).
 
 ## 0.1.0 - 2026-12-03
 
