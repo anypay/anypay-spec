@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to the anypay-spec repository are listed here. The repository is versioned by Git tag; see
+[VERSIONING.md](VERSIONING.md).
+
+## Unreleased
+
+- Generated event catalog `events/CATALOG.md` and AsyncAPI 3.1 document `generated/asyncapi.yaml`, both checked for
+  staleness in CI; `npm run asyncapi:lint` validates the AsyncAPI document and its message examples (#11).
+
+## 0.1.0 - 2026-12-03
+
+First release. Version 0.x means the specification is usable but not yet declared 1.0.
+
+### Decisions
+
+- Payments use `txid` as the canonical transaction id field (D-1). `hash` is accepted only by the legacy webhook
+  normalizer, which renames it to `txid`. `confirmation.hash` is a block hash and is unchanged.
+- Decisions D-1 to D-6 and the `POST /r` options are recorded in [docs/decisions.md](docs/decisions.md).
+
+### Events
+
+- CloudEvents registry format, envelope schema, and the naming lint. Every type uses the `com.anypayx.` prefix.
+- Stable: `com.anypayx.invoice.created.v1`, `invoice.paid.v1`, `invoice.cancelled.v1`,
+  `payment.confirming.v1` and `payment.confirmed.v1`, with the shared `common.v1.json` definitions.
+  `npm run events:compat` blocks breaking changes to them from this tag on.
+- Deprecated: `com.anypayx.payment.failed.v1` (replaced by `payment.reverted`, D-5).
+- Draft: `payment.reverted`, `price.updated`, `account.created`, `address.set`, `address.removed`, `refund.paid`,
+  `webhook.sent` and `webhook.failed`, until their payloads are checked against a live server.
+- Server event inventory and a legacy webhook normalizer with vectors.
+- Generated event types for nine languages in `generated/`.
+
+### API and vectors
+
+- OpenAPI 3.1 contract extracted from the server routes.
+- Test vectors v0 for HTTP, URI, auth and money.
+
+### Tooling
+
+- Compatibility check for stable event schemas against the newest `v*` tag.
+- CI for Markdown, YAML and link linting.

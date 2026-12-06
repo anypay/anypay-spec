@@ -3,7 +3,7 @@
 
 # Anypay event catalog
 
-Every registered Anypay CloudEvent type, as of spec 0.2.0. Each event is a CloudEvents 1.0
+Every registered Anypay CloudEvent type, as of spec 0.1.0. Each event is a CloudEvents 1.0
 structured-mode JSON envelope ([events/envelope.schema.json](envelope.schema.json)) whose `data` is
 described by the schema named in `dataschema` (base URL `https://anypayx.com/docs/cloud-events-json-schemas/schemas/`). The same
 events are described for tools in [generated/asyncapi.yaml](../generated/asyncapi.yaml).
