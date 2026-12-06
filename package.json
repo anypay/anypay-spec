@@ -23,7 +23,8 @@
     "openapi:bundle": "node tools/openapi-bundle.mjs",
     "openapi:bundle:check": "node tools/openapi-bundle.mjs --check",
     "openapi:events": "node tools/openapi-events-lint.mjs",
-    "docs:build": "node tools/build-docs.mjs"
+    "docs:build": "node tools/build-docs.mjs",
+    "live": "node live/run.mjs"
   },
   "repository": {
     "type": "git",

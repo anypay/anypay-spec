@@ -1,0 +1,59 @@
+name: Live API check
+
+# Sends every operation in openapi/anypay.yaml to the production API and
+# checks each answer against the spec. It talks to production, so it runs
+# on a schedule or by hand only. See live/README.md.
+
+on:
+  schedule:
+    - cron: "47 7 * * *"  # daily, 07:47 UTC
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: API to test
+        required: false
+        default: https://api.anypayx.com
+      allow_email:
+        description: Also run routes that send email (password reset to the test account)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-api
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ANYPAY_API_URL: ${{ inputs.api_url || vars.ANYPAY_API_URL || 'https://api.anypayx.com' }}
+      ANYPAY_E2E_EMAIL: ${{ secrets.ANYPAY_E2E_EMAIL }}
+      ANYPAY_E2E_PASSWORD: ${{ secrets.ANYPAY_E2E_PASSWORD }}
+      ANYPAY_E2E_APP_TOKEN: ${{ secrets.ANYPAY_E2E_APP_TOKEN }}
+      ANYPAY_LIVE_ALLOW_EMAIL: ${{ inputs.allow_email && '1' || '0' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run the live check
+        run: node live/run.mjs --json live-results.json
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-api-results-${{ github.run_id }}
+          path: live-results.json
+          retention-days: 30

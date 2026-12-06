@@ -53,6 +53,7 @@ anypay-spec/
 │   ├── events/           # Full CloudEvents envelopes
 │   └── normalizer/       # Legacy webhook normalizer input and expected output
 ├── harness/              # Conformance test harness
+├── live/                 # Live check of the production API against openapi/ (scheduled)
 ├── generated/            # Generated artifacts (do not edit by hand)
 ├── docs/                 # Human-readable documentation
 ├── tools/                # Code generation and validation scripts
