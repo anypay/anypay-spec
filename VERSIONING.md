@@ -14,7 +14,8 @@ Each has different versioning requirements, described below.
 
 ## Specification Releases
 
-The repository itself is versioned using Git tags in the format `vX.Y`:
+The repository itself is versioned using Git tags in the format `vX.Y` or `vX.Y.Z` (the first release is `v0.1.0`; 0.x
+releases are pre-1.0):
 
 - **Major version (`X`)**: Incremented when breaking changes are introduced to any public contract
 - **Minor version (`Y`)**: Incremented for non-breaking additions (new schemas, new endpoints, optional fields)
@@ -27,9 +28,10 @@ The repository itself is versioned using Git tags in the format `vX.Y`:
 
 ### Release Process
 
-Follow the release checklist in [docs/spec-versioning.md](docs/spec-versioning.md#release-checklist-for-the-spec).
-Tags are signed (`git tag -s vX.Y`) and created only by Steven, never by an automated worker. Each client declares
-the release it implements as `spec_version` in its `capabilities.json`, and a reusable check fails a client that is a
+Follow the release checklist in [docs/spec-versioning.md](docs/spec-versioning.md#release-checklist-for-the-spec):
+update `CHANGELOG.md`, commit to `main`, then create and push a signed tag (`git tag -s vX.Y.Z`). Tags are created
+only by Steven, never by an automated worker. Each client declares the release it implements as `spec_version`
+(`vX.Y`, the major and minor of the tag) in its `capabilities.json`, and a reusable check fails a client that is a
 minor version behind or misses a required primitive.
 
 Releases are immutable. Once a tag is published, its contents do not change. Bug fixes and corrections go in the next release.

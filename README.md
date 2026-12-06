@@ -7,6 +7,7 @@ This repository defines the contracts for Anypay's APIs and event streams, enabl
 ## Table of Contents
 
 - [Overview](#overview)
+- [Product principles](#product-principles)
 - [Repository Structure](#repository-structure)
 - [Adding an event](#adding-an-event)
 - [Getting Started](#getting-started)
@@ -26,6 +27,16 @@ The **anypay-spec** repository contains:
 - **Documentation** on API usage, event schemas, and integration patterns
 
 This repository is the source of truth for Anypay's public contracts. Client libraries, SDKs, and integrations should be built against these specifications.
+
+## Product principles
+
+Steven decided these product principles on December 2, 2026, at about 11:45 PM America/Chicago (CT). The chain list and Lightning were refined later the same evening. They apply to the product, not only to this spec repo. Wire-level contract decisions are in [docs/decisions.md](docs/decisions.md).
+
+- **Non-custodial:** Anypay never holds funds. Funds always go directly from buyer to seller.
+- **Hosted and self-hosted:** both options exist for developers. It is not either/or.
+- **Multi-chain:** Anypay is open to other chains, not Bitcoin-only and not Bitcoin-first. Named chains include Ethereum, XRP, Solana, and whatever chains are getting volume. Lightning is equally important as on-chain Bitcoin, not a secondary option. Bitcoin regtest is one dev-sandbox feature; other chains' test networks are future work.
+
+Pricing is still an open decision.
 
 ## Repository Structure
 
@@ -147,6 +158,7 @@ If you want to contribute schemas, API definitions, or documentation:
 - [CONTRIBUTING.md](CONTRIBUTING.md) - How to contribute
 - [VERSIONING.md](VERSIONING.md) - Versioning policy and release process
 - [AGENTS.md](AGENTS.md) - Rules for AI agents and Cloud Agents
+- [docs/decisions.md](docs/decisions.md) - Spec contract decisions and product principles
 - [docs/inventory/anypay-server-events.md](docs/inventory/anypay-server-events.md) - Inventory of every event the Anypay server emits or consumes
 
 Additional documentation will be added in the `docs/` directory as the specification evolves.

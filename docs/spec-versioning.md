@@ -6,8 +6,8 @@ falls behind or leaves out a required primitive.
 
 ## spec_version
 
-`spec_version` is `vX.Y`: the spec's release tag, which is the major and minor of `version` in `package.json`
-(0.2.0 is `v0.2`). Patch releases do not change it.
+`spec_version` is `vX.Y`: the major and minor of the spec's release, which is `version` in `package.json` and the
+`vX.Y.Z` tag (release 0.1.0, tag `v0.1.0`, is `v0.1`). Patch releases do not change it.
 
 - Increase **Y** for additions: a new event type, endpoint, optional field or primitive.
 - Increase **X** for a breaking change to any public contract (see [VERSIONING.md](../VERSIONING.md)).
@@ -23,7 +23,7 @@ Each client repository has `capabilities.json` at its root, matching
 ```json
 {
   "$schema": "https://anypayx.com/docs/client-capabilities/capabilities.schema.json",
-  "spec_version": "v0.2",
+  "spec_version": "v0.1",
   "client": { "name": "anypay-php", "language": "php", "version": "0.0.1" },
   "capabilities": {
     "P1": { "level": "MUST", "implemented": true },
@@ -77,12 +77,13 @@ node ../anypay-spec/tools/capabilities-check.mjs --manifest capabilities.json
 Only Steven tags releases. Automated workers and agents never create, move or push tags.
 
 1. All of `npm test` passes on `main`, and CI is green on the commit to tag.
-2. `version` in `package.json` and `info.version` in `openapi/anypay.yaml` are the release version, and the
-   generated files are current (`npm run codegen`, `npm run catalog`, `npm run openapi:bundle`).
+2. `version` in `package.json` and `info.version` in `openapi/anypay.yaml` are the release version, the
+   `## Unreleased` section of `CHANGELOG.md` is renamed to the release, and the generated files are current
+   (`npm run codegen`, `npm run catalog`, `npm run openapi:bundle`).
 3. Every breaking change since the last tag has a new `.v<N+1>` event type or a major version bump, and
    `npm run events:compat` passes against the last tag.
 4. Every client repository has a pull request that moves `spec_version` and the capabilities check ref to the new
    release.
-5. Create a signed, annotated tag on that commit and push it: `git tag -s vX.Y -m "anypay-spec vX.Y"`, then
-   `git push origin vX.Y`. Check the signature with `git tag -v vX.Y`.
+5. Create a signed, annotated tag on that commit and push it: `git tag -s vX.Y.Z -m "anypay-spec vX.Y.Z"`, then
+   `git push origin vX.Y.Z`. Check the signature with `git tag -v vX.Y.Z`.
 6. Tags are immutable. Fix mistakes in the next release.
