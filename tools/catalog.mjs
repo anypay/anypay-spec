@@ -18,8 +18,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const CATALOG = "events/CATALOG.md";
 export const ASYNCAPI = "generated/asyncapi.yaml";
 
-const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8"));
-
 function loadCommon(root) {
   // common.v1.json refers to its own $defs as "#/$defs/X"; point those at the file.
   return JSON.parse(
