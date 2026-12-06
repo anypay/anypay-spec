@@ -3,7 +3,7 @@
 asyncapi: 3.1.0
 info:
   title: Anypay events
-  version: 0.2.0
+  version: 0.1.0
   description: Every registered Anypay CloudEvent type. Generated from events/registry.yaml and events/schemas/ in anypay/anypay-spec; supersedes spec/asyncapi.yml in anypay/anypay once producers adopt it.
   license:
     name: MIT
