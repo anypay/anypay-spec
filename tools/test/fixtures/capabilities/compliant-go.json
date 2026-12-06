@@ -1,0 +1,71 @@
+{
+  "$schema": "https://anypayx.com/docs/client-capabilities/capabilities.schema.json",
+  "spec_version": "v0.2",
+  "client": {
+    "name": "anypay-go",
+    "language": "go",
+    "version": "0.0.1"
+  },
+  "capabilities": {
+    "P1": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P2": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P3": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P4": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P5": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P6": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P7": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P8": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P9": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P9b": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P10": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P11": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P12": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P13": {
+      "level": "MUST",
+      "implemented": true
+    },
+    "P14": {
+      "level": "MUST",
+      "implemented": true
+    }
+  }
+}

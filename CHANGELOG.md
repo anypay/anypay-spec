@@ -16,6 +16,9 @@ All notable changes to the anypay-spec repository are listed here. The repositor
 - `npm run docs:build` writes `dist-docs/`, the static schemas site for
   `anypayx.com/docs/cloud-events-json-schemas/` (index, `latest/`, `v1/`, a page per event, schema files at their
   `$id` URLs, `llms.txt`); CI checks its links and uploads it as an artifact on merges to `main` (#14).
+- Client `spec_version` (`vX.Y`), the `capabilities.json` schema, the provisional P1 to P14 primitive table (PHP may
+  omit P11 only) and `actions/capabilities-check`, which fails a client a minor version behind or missing a MUST.
+  Signed-tag release checklist in [docs/spec-versioning.md](docs/spec-versioning.md) (#16).
 
 ## 0.1.0 - 2026-12-03
 
